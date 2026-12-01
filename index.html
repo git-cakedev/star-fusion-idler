@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stellar Forge – a fusion idle game</title>
+<style>
+:root{
+  --bg:#05060f; --panel:#0d1020; --panel2:#141932; --line:#222a4d; --txt:#e8ecff; --dim:#8a93bd; --accent:#ffb347; --good:#6fe3a5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,#141a40 0%,#05060f 60%)}
+.wrap{max-width:980px;margin:0 auto;padding:12px 12px 60px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 2px}
+h1{font-size:18px;margin:0;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+h1 span{color:var(--accent)}
+.sub{color:var(--dim);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:820px){.grid{grid-template-columns:380px 1fr;align-items:start}.left{position:sticky;top:12px}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.stat .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:12px;color:var(--dim);font-weight:500}
+.stat.big{grid-column:1/-1}
+.stat.big .v{font-size:30px;color:var(--accent)}
+#stage{font-size:13px;color:var(--txt)}
+canvas{display:block;width:100%;aspect-ratio:1/1;max-width:380px;margin:4px auto;border-radius:12px;touch-action:manipulation;cursor:pointer;background:#02030a}
+.btn{appearance:none;border:1px solid var(--line);background:#1b2142;color:var(--txt);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;transition:.12s}
+.btn:hover:not(:disabled){border-color:#4a5693;background:#232b55}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#ffb347,#e8892a);color:#2a1500;border-color:#ffcf8a;font-weight:700;width:100%;font-size:16px;padding:12px}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#ffc468,#f19a3c)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--dim);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:#2a3266;color:var(--txt)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:2px 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.el{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#0a0d1c}
+.el.locked{opacity:.5}
+.sym{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#07091a}
+.el .nm{font-weight:700;font-size:14px}
+.el .pr{font-size:11px;color:var(--dim)}
+.el .ct{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.el .ct b{color:var(--txt)}
+.buy{min-width:118px;text-align:center;line-height:1.25}
+.buy small{display:block;color:inherit;opacity:.8;font-size:11px}
+.upgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.up{text-align:left;padding:9px 10px}
+.up b{display:block;font-size:13px}
+.up span{display:block;font-size:11px;color:var(--dim);margin:2px 0 4px}
+.up i{font-style:normal;font-size:12px;color:var(--accent)}
+.empty{color:var(--dim);font-size:12px;padding:4px 2px}
+.bar{height:8px;background:#0a0d1c;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:linear-gradient(90deg,#ff7a5a,#ffb347);width:0}
+.sn{border-color:#6b2a45;background:linear-gradient(180deg,#2a1226,#14091a)}
+.sn p{margin:4px 0 8px;font-size:13px;color:#d9c3d4}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);background:#1b2142;border:1px solid #4a5693;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:10;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20;transition:opacity 1.2s ease-out}
+#modal{position:fixed;inset:0;background:rgba(2,3,10,.75);display:none;place-items:center;z-index:30;padding:16px}
+#modal.show{display:grid}
+#modal .box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:380px}
+#modal h3{margin:0 0 6px}
+#modal p{color:var(--dim);font-size:14px;margin:6px 0 14px}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px;color:var(--dim);font-size:11px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div class="wrap">
+  <header>
+    <h1>Stellar <span>Forge</span></h1>
+    <div class="sub">Gather mass. Ignite fusion. Become a supernova.</div>
+  </header>
+
+  <div class="grid">
+    <div class="left">
+      <div class="card">
+        <div class="stats">
+          <div class="stat big"><div class="l">Mass (currency)</div><div class="v"><span id="mass">0</span> <small>M☉</small></div></div>
+          <div class="stat"><div class="l">Gain / sec</div><div class="v"><span id="mps">0</span> <small>M☉/s</small></div></div>
+          <div class="stat"><div class="l">Star size</div><div class="v"><span id="size">0</span> <small>M☉</small></div></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:2px">
+          <div id="stage" class="sub"></div>
+          <div class="sub" id="dustline"></div>
+        </div>
+        <canvas id="cv" width="760" height="760" aria-label="The star. Tap to accrete gas."></canvas>
+        <button class="btn primary" id="accrete">Accrete gas <span id="cgain" style="opacity:.75;font-weight:500"></span></button>
+        <div class="sub" style="margin-top:8px">Mass you spend doesn't shrink the star: size is everything you've gathered this run.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <h2><span>Fusion reactions</span>
+          <span class="seg" id="amt"><button data-a="1" class="on">×1</button><button data-a="10">×10</button><button data-a="max">Max</button></span>
+        </h2>
+        <div id="elements"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <h2><span>Stellar upgrades</span><span id="upcount"></span></h2>
+        <div class="upgs" id="upgs"></div>
+        <div class="empty" id="upempty"></div>
+      </div>
+
+      <div class="card sn" id="snCard" style="display:none">
+        <h2><span>Core collapse</span></h2>
+        <p id="snText"></p>
+        <div class="bar"><div id="snBar"></div></div>
+        <div id="snOpts" style="display:grid;gap:8px;margin-top:10px"></div>
+      </div>
+
+      <div class="foot">
+        <span id="runinfo"></span>
+        <span>Saves automatically · <button class="linkbtn" id="reset">Reset everything</button></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modal"><div class="box"><h3 id="mTitle"></h3><p id="mText"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="mNo">Cancel</button><button class="btn primary" style="width:auto" id="mYes">Confirm</button></div></div></div>
+
+<script>
+/*CORE_START*/
+const ELEMENTS = [
+  {id:'H',  sym:'H',  name:'Hydrogen', proc:'Proton–proton chain',  base:0.1, rate:0.0015, unlock:0.08, color:'#ffb27a'},
+  {id:'He', sym:'He', name:'Helium',   proc:'Triple-alpha process',  base:1.5, rate:0.015, unlock:1, color:'#ffe38a'},
+  {id:'C',  sym:'C',  name:'Carbon',   proc:'Carbon burning',        base:15, rate:0.15, unlock:10,  color:'#a3e6c0'},
+  {id:'Ne', sym:'Ne', name:'Neon',     proc:'Neon burning',          base:150, rate:1.5, unlock:100,    color:'#ff8fb8'},
+  {id:'O',  sym:'O',  name:'Oxygen',   proc:'Oxygen burning',        base:1500, rate:15, unlock:1000,   color:'#8fc7ff'},
+  {id:'Si', sym:'Si', name:'Silicon',  proc:'Silicon burning',       base:15000, rate:150, unlock:3000,   color:'#c3a6ff'},
+];
+const IRON_AT = 10000, COLLAPSE_AT = 20000, BH_AT = 50000, GROWTH = 1.25, IGNITE = 0.08, PASSIVE = 0.0005, START = 0.05;
+const MILESTONES = [10,25,50,100,150,200,300];
+const UPGRADES = [
+  {id:'u1', name:'Accretion disc',        desc:'Clicks gather 3× more gas.',            cost:0.3,  req:0.06, type:'click', mult:3},
+  {id:'u2', name:'Proton chain boost',    desc:'Hydrogen reactions produce 2×.',        cost:1.5, req:0.08, type:'el', target:'H',  mult:2},
+  {id:'u3', name:'Helium flash',          desc:'Helium reactions produce 2×.',          cost:40, req:1, type:'el', target:'He', mult:2},
+  {id:'u4', name:'Convective mixing',     desc:'All fusion produces 1.5×.',             cost:150, req:3,  type:'all', mult:1.5},
+  {id:'u5', name:'Carbon detonation',     desc:'Carbon reactions produce 2×.',          cost:400, req:10,  type:'el', target:'C',  mult:2},
+  {id:'u6', name:'Gravity well',          desc:'Clicks gather 5× more gas.',            cost:1500, req:30,    type:'click', mult:5},
+  {id:'u7', name:'Neutrino cooling',      desc:'Neon reactions produce 2×.',            cost:3000, req:100,    type:'el', target:'Ne', mult:2},
+  {id:'u8', name:'Shell burning',         desc:'All fusion produces 2×.',               cost:10000.0, req:300,    type:'all', mult:2},
+  {id:'u9', name:'Oxygen ignition',       desc:'Oxygen reactions produce 2×.',          cost:30000.0, req:1000,   type:'el', target:'O',  mult:2},
+  {id:'u10',name:'Silicon flash',         desc:'Silicon reactions produce 2×.',         cost:2e5, req:3000,   type:'el', target:'Si', mult:2},
+  {id:'u11',name:'Radiative zone',        desc:'All fusion produces 2×.',               cost:2e6, req:8000,   type:'all', mult:2},
+];
+const STAGES = [
+  {max:IGNITE, name:'Protostar',  col:[150,80,60]},
+  {max:0.5,    name:'Red dwarf',  col:[255,107,74]},
+  {max:2,      name:'Yellow dwarf',col:[255,214,110]},
+  {max:10,     name:'Subgiant',   col:[255,236,170]},
+  {max:100,    name:'Giant',      col:[255,170,100]},
+  {max:1000,   name:'Bright giant',col:[255,140,90]},
+  {max:20000,  name:'Supergiant', col:[255,110,100]},
+  {max:Infinity,name:'Core collapse imminent',col:[255,90,140]},
+];
+function stageOf(size){ for(const s of STAGES) if(size<s.max) return s; return STAGES[STAGES.length-1]; }
+function fresh(){ return {mass:START,size:START,owned:{},upg:{},dust:0,pulsars:0,holes:0,runs:0,peak:0,t:Date.now()}; }
+function milestoneMult(n){ let m=1; for(const k of MILESTONES) if(n>=k) m*=2; return m; }
+function dustMult(S){ return (1+0.25*S.dust)*Math.pow(2,S.holes||0); }
+function growth(S){ return Math.max(1.15,GROWTH-0.01*(S.pulsars||0)); }
+function upMult(S,type,target){ let m=1; for(const u of UPGRADES) if(S.upg[u.id]&&u.type===type&&(type!=='el'||u.target===target)) m*=u.mult; return m; }
+function elRate(S,e){ const n=S.owned[e.id]||0; if(!n||S.size<IGNITE) return 0; return n*e.rate*milestoneMult(n)*upMult(S,'el',e.id)*upMult(S,'all')*dustMult(S); }
+function mps(S){ let t=0; for(const e of ELEMENTS) t+=elRate(S,e); return t; }
+function perSec(S){ return mps(S)+PASSIVE; }
+function clickGain(S){ return (0.002+0.05*mps(S))*upMult(S,'click')*(1+0.5*(S.pulsars||0)); }
+function unitCost(e,n,g=GROWTH){ return e.base*Math.pow(g,n); }
+function bulkCost(e,n,k,g=GROWTH){ return e.base*Math.pow(g,n)*(Math.pow(g,k)-1)/(g-1); }
+function maxAfford(e,n,mass,g=GROWTH){ const c=unitCost(e,n,g); if(mass<c) return 0; return Math.floor(Math.log(1+mass*(g-1)/c)/Math.log(g)); }
+function dustGain(S){ return S.size>=COLLAPSE_AT?Math.floor(S.size/10000):0; }
+function advance(S,dt){ const g=perSec(S)*dt; S.mass+=g; S.size+=g; if(S.size>S.peak) S.peak=S.size; return g; }
+/*CORE_END*/
+
+/* ---------- formatting ---------- */
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  const a=Math.abs(n);
+  if(a===0) return '0';
+  if(a<0.01) return n.toFixed(4);
+  if(a<1) return n.toFixed(3);
+  if(a<100) return n.toFixed(2);
+  if(a<1e4) return n.toFixed(1);
+  const sfx=['','k','M','B','T','Qa','Qi'];
+  let i=0,v=a; while(v>=1000&&i<sfx.length-1){v/=1000;i++;}
+  if(a>=1e18) return n.toExponential(2).replace('e+','e');
+  return v.toFixed(v<10?2:v<100?1:0)+sfx[i];
+}
+
+/* ---------- state ---------- */
+const KEY='stellar-forge-v1';
+let S=fresh(), buyAmt=1, offlineMsg='';
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){ const d=JSON.parse(raw); S=Object.assign(fresh(),d); S.owned=d.owned||{}; S.upg=d.upg||{};
+    const away=Math.min((Date.now()-(d.t||Date.now()))/1000, 8*3600);
+    if(away>20){ const g=advance(S,away); if(g>0) offlineMsg='While you were away: +'+fmt(g)+' M☉'; } }
+}catch(e){}
+function save(){ S.t=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------- DOM ---------- */
+const $=s=>document.querySelector(s);
+const elBox=$('#elements');
+const cards={};
+ELEMENTS.forEach(e=>{
+  const d=document.createElement('div'); d.className='el locked';
+  d.innerHTML=`<div class="sym" style="background:${e.color}">${e.sym}</div>
+   <div><div class="nm">${e.name}</div><div class="pr">${e.proc}</div><div class="ct"></div></div>
+   <button class="btn buy"></button>`;
+  elBox.appendChild(d);
+  cards[e.id]={root:d,nm:d.querySelector('.nm'),pr:d.querySelector('.pr'),ct:d.querySelector('.ct'),btn:d.querySelector('.buy'),sym:d.querySelector('.sym')};
+  cards[e.id].btn.addEventListener('click',()=>buyEl(e));
+});
+const ironCard=document.createElement('div'); ironCard.className='el locked';
+ironCard.innerHTML=`<div class="sym" style="background:#b8bcc8">Fe</div><div><div class="nm">Iron</div><div class="pr">Fusion dead end</div><div class="ct"></div></div><div class="sub" style="text-align:right;max-width:110px">Absorbs energy</div>`;
+elBox.appendChild(ironCard);
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- actions ---------- */
+function buyEl(e){
+  const n=S.owned[e.id]||0;
+  const k=buyAmt==='max'?maxAfford(e,n,S.mass,growth(S)):buyAmt;
+  if(!k) return;
+  const c=bulkCost(e,n,k,growth(S));
+  if(S.mass<c) return;
+  S.mass-=c; S.owned[e.id]=n+k; update(true);
+}
+function buyUp(id){
+  const u=UPGRADES.find(x=>x.id===id); if(!u||S.upg[id]||S.mass<u.cost) return;
+  S.mass-=u.cost; S.upg[id]=1; update(true);
+}
+function accrete(x,y){
+  const g=clickGain(S); S.mass+=g; S.size+=g; if(S.size>S.peak) S.peak=S.size;
+  for(let i=0;i<7;i++) spawnParticle(true);
+  texts.push({x:x??W/2+(Math.random()-.5)*60,y:y??W/2-radius()-10,t:'+'+fmt(g),life:1});
+}
+document.getElementById('accrete').addEventListener('click',()=>accrete());
+$('#amt').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  buyAmt=b.dataset.a==='max'?'max':+b.dataset.a;
+  [...$('#amt').children].forEach(c=>c.classList.toggle('on',c===b)); update(true);
+});
+$('#upgs').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-id]'); if(b) buyUp(b.dataset.id); });
+
+function askModal(title,text,yes,cb){
+  $('#mTitle').textContent=title; $('#mText').textContent=text; $('#mYes').textContent=yes;
+  $('#modal').classList.add('show');
+  $('#mYes').onclick=()=>{ $('#modal').classList.remove('show'); cb(); };
+  $('#mNo').onclick=()=>$('#modal').classList.remove('show');
+}
+const REMNANTS=[
+  {id:'nova',name:'Supernova',need:COLLAPSE_AT,desc:S=>`Gain ${dustGain(S)} stardust: +25% to all fusion each. Best for fast, steady restarts.`,
+   ask:S=>`Your star explodes and you gain ${dustGain(S)} stardust (+${dustGain(S)*25}% to all fusion, permanently).`},
+  {id:'ns',name:'Neutron star',need:COLLAPSE_AT,desc:S=>`Gain 1 pulsar: reactors grow cheaper (−0.01 cost growth, to a minimum of 1.15) and clicks gather +50% more.`,
+   ask:S=>`The core collapses into a neutron star. You gain 1 pulsar: cheaper reactors and +50% click power, permanently. No stardust.`},
+  {id:'bh',name:'Black hole',need:BH_AT,desc:S=>`Gain 1 singularity: ×2 to all fusion, permanently (stacks multiplicatively). Needs a ${fmt(BH_AT)} M☉ star.`,
+   ask:S=>`The core collapses past the event horizon. You gain 1 singularity: all fusion ×2, permanently. No stardust.`},
+];
+const optBtns={};
+REMNANTS.forEach(r=>{ const b=document.createElement('button'); b.className='btn up'; b.addEventListener('click',()=>collapse(r.id)); $('#snOpts').appendChild(b); optBtns[r.id]=b; });
+function collapse(id){
+  const r=REMNANTS.find(x=>x.id===id); if(!r||S.size<r.need) return;
+  askModal(r.name+'?',r.ask(S)+' You restart as a new protostar.','Collapse',()=>{
+    const f=$('#flash'); f.style.background=id==='bh'?'#000':id==='ns'?'#bfe9ff':'#fff';
+    f.style.transition='none'; f.style.opacity=1; void f.offsetWidth; f.style.transition='opacity 1.4s ease-out'; f.style.opacity=0;
+    const keep={dust:S.dust,pulsars:S.pulsars||0,holes:S.holes||0,runs:S.runs+1,peak:Math.max(S.peak,S.size)};
+    if(id==='nova') keep.dust+=dustGain(S); else if(id==='ns') keep.pulsars++; else keep.holes++;
+    S=Object.assign(fresh(),keep); lastKey=''; lastUpKey=''; particles.length=0; save();
+    toast(id==='nova'?'Supernova! Stardust gained.':id==='ns'?'A pulsar is born.':'A black hole forms.');
+  });
+}
+$('#reset').addEventListener('click',()=>askModal('Reset everything?','This wipes your star, upgrades and stardust.','Reset',()=>{
+  S=fresh(); lastKey=''; lastUpKey=''; save(); toast('Fresh gas cloud.');
+}));
+
+/* ---------- UI update ---------- */
+let lastKey='', lastUpKey='', announced={};
+function update(force){
+  const rate=perSec(S);
+  $('#mass').textContent=fmt(S.mass); $('#size').textContent=fmt(S.size); $('#mps').textContent=fmt(rate);
+  const st=stageOf(S.size);
+  $('#stage').textContent=S.size<IGNITE?`${st.name} — reach ${IGNITE} M☉ to ignite hydrogen`:st.name;
+  $('#dustline').textContent=[S.dust?`✦ ${S.dust} stardust`:'',S.pulsars?`${S.pulsars} pulsar${S.pulsars>1?'s':''}`:'',S.holes?`${S.holes} singularit${S.holes>1?'ies':'y'}`:''].filter(Boolean).join(' · ');
+  $('#cgain').textContent='+'+fmt(clickGain(S))+' M☉';
+  // elements
+  let nextShown=false;
+  for(const e of ELEMENTS){
+    const c=cards[e.id], n=S.owned[e.id]||0, open=S.size>=e.unlock;
+    if(open && !announced[e.id]){ announced[e.id]=1; if(S.size>START+0.001 && !force) toast(e.name+' fusion unlocked!'); if(e.id==='H'&&!force) toast('Ignition! Hydrogen fusion begins.'); }
+    const hidden=!open && nextShown; c.root.style.display=hidden?'none':'';
+    if(!open && !nextShown) nextShown=true;
+    c.root.classList.toggle('locked',!open);
+    if(!open){ c.nm.textContent='???'; c.pr.textContent='Unlocks at '+fmt(e.unlock)+' M☉'; c.ct.textContent=''; c.sym.style.filter='grayscale(1) brightness(.5)'; c.btn.textContent='Locked'; c.btn.disabled=true; continue; }
+    c.nm.textContent=e.name; c.pr.textContent=e.proc; c.sym.style.filter='';
+    const per=e.rate*milestoneMult(n)*upMult(S,'el',e.id)*upMult(S,'all')*dustMult(S);
+    const nextMs=MILESTONES.find(m=>m>n);
+    c.ct.innerHTML=`<b>${n}</b> owned · ${fmt(per)}/s each`+(nextMs?` · ×2 at ${nextMs}`:'');
+    const k=buyAmt==='max'?Math.max(maxAfford(e,n,S.mass,growth(S)),1):buyAmt;
+    const cost=bulkCost(e,n,k,growth(S));
+    c.btn.innerHTML=`Fuse${k>1?' ×'+k:''}<small>${fmt(cost)} M☉</small>`;
+    c.btn.disabled=S.mass<cost;
+  }
+  ironCard.style.display=S.size>=IRON_AT?'':'none';
+  ironCard.querySelector('.ct').textContent=S.size>=COLLAPSE_AT?'The core has failed.':'Core growing… '+fmt(S.size)+' / '+COLLAPSE_AT+' M☉';
+  // upgrades
+  const vis=UPGRADES.filter(u=>!S.upg[u.id]&&S.size>=u.req).slice(0,6);
+  const key=vis.map(u=>u.id).join(',');
+  if(key!==lastUpKey||force){
+    lastUpKey=key; $('#upgs').innerHTML=vis.map(u=>`<button class="btn up" data-id="${u.id}"><b>${u.name}</b><span>${u.desc}</span><i>${fmt(u.cost)} M☉</i></button>`).join('');
+  }
+  $('#upgs').querySelectorAll('button').forEach(b=>{ const u=UPGRADES.find(x=>x.id===b.dataset.id); b.disabled=S.mass<u.cost; });
+  const bought=Object.keys(S.upg).length;
+  $('#upcount').textContent=bought+' / '+UPGRADES.length;
+  $('#upempty').textContent=vis.length?'':(bought===UPGRADES.length?'All upgrades purchased.':'Grow the star to discover more upgrades.');
+  // supernova
+  const showSn=S.size>=IRON_AT; $('#snCard').style.display=showSn?'':'none';
+  if(showSn){
+    $('#snBar').style.width=Math.min(100,S.size/COLLAPSE_AT*100)+'%';
+    $('#snText').textContent=S.size>=COLLAPSE_AT?'The iron core has failed. Choose what remains, or keep growing: a bigger star can become a black hole.':`Iron fusion absorbs energy instead of releasing it. At ${fmt(COLLAPSE_AT)} M☉ the core will fail.`;
+    for(const r of REMNANTS){ const b=optBtns[r.id], ok=S.size>=r.need;
+      const h=`<b>${r.name}</b><span>${r.desc(S)}</span><i>${ok?'Available':'Needs '+fmt(r.need)+' M☉'}</i>`;
+      if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; } b.disabled=!ok; }
+  }
+  $('#runinfo').textContent=`Star #${S.runs+1} · biggest star: ${fmt(Math.max(S.peak,S.size))} M☉`;
+}
+
+/* ---------- canvas ---------- */
+const cv=$('#cv'), ctx=cv.getContext('2d'); const W=380; // logical size
+function fit(){ const r=cv.getBoundingClientRect(); const d=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*d); cv.height=Math.round(W*d); ctx.setTransform(cv.width/W,0,0,cv.width/W,0,0); }
+fit(); addEventListener('resize',fit);
+const bgStars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*W,r:Math.random()*1.2+.2,p:Math.random()*6}));
+const particles=[], texts=[];
+function radius(){ return 26+Math.log10(Math.max(S.size,START)/START)*40; }
+function spawnParticle(burst){
+  const a=Math.random()*Math.PI*2, d=W*0.5+Math.random()*20;
+  particles.push({a,d,v:60+Math.random()*60,w:(Math.random()-.5)*0.8,c:burst?'#ffd9a0':'#9fb2ff'});
+}
+cv.addEventListener('pointerdown',ev=>{
+  const r=cv.getBoundingClientRect(); accrete((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*W);
+});
+let last=performance.now(), spawnAcc=0, uiAcc=0, saveAcc=0;
+function frame(now){
+  const dt=Math.min(0.25,(now-last)/1000); last=now;
+  advance(S,dt);
+  uiAcc+=dt; if(uiAcc>0.1){ uiAcc=0; update(false); }
+  saveAcc+=dt; if(saveAcc>5){ saveAcc=0; save(); }
+  const rate=perSec(S); spawnAcc+=dt*Math.min(40,3+Math.log10(1+rate*1000)*5);
+  while(spawnAcc>1){ spawnAcc--; spawnParticle(false); }
+  draw(now/1000,dt);
+  requestAnimationFrame(frame);
+}
+function draw(t,dt){
+  const c=ctx, cx=W/2, cy=W/2, R=radius()*(1+0.012*Math.sin(t*2.2));
+  c.clearRect(0,0,W,W); c.fillStyle='#02030a'; c.fillRect(0,0,W,W);
+  for(const s of bgStars){ c.globalAlpha=0.4+0.4*Math.sin(t*1.5+s.p); c.fillStyle='#fff'; c.beginPath(); c.arc(s.x,s.y,s.r,0,6.3); c.fill(); }
+  c.globalAlpha=1;
+  const st=stageOf(S.size), [r,g,b]=st.col, ign=S.size>=IGNITE;
+  // corona
+  const glowR=R*(ign?2.6:1.7), gr=c.createRadialGradient(cx,cy,R*0.6,cx,cy,glowR);
+  gr.addColorStop(0,`rgba(${r},${g},${b},${ign?0.5:0.18})`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  c.fillStyle=gr; c.beginPath(); c.arc(cx,cy,glowR,0,6.3); c.fill();
+  // body
+  const body=c.createRadialGradient(cx-R*.25,cy-R*.25,R*.1,cx,cy,R);
+  body.addColorStop(0,`rgb(${Math.min(255,r+60)},${Math.min(255,g+60)},${Math.min(255,b+60)})`);
+  body.addColorStop(0.7,`rgb(${r},${g},${b})`); body.addColorStop(1,`rgb(${r*0.6|0},${g*0.5|0},${b*0.5|0})`);
+  c.fillStyle=body; c.beginPath(); c.arc(cx,cy,R,0,6.3); c.fill();
+  // granulation
+  c.save(); c.beginPath(); c.arc(cx,cy,R,0,6.3); c.clip();
+  for(let i=0;i<26;i++){ const a=i*2.4+t*0.15*(i%3+1)*0.3, d=R*((i*0.37)%0.95); c.globalAlpha=0.10; c.fillStyle=i%2?'#fff':'#000';
+    c.beginPath(); c.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,R*0.1+((i*7)%5),0,6.3); c.fill(); }
+  c.restore(); c.globalAlpha=1;
+  // onion shells for unlocked elements
+  ELEMENTS.forEach((e,i)=>{
+    if(S.size<e.unlock || !(S.owned[e.id]>0)) return;
+    const fr=1-(i+1)*0.14; c.strokeStyle=e.color; c.globalAlpha=0.65; c.lineWidth=2.2;
+    c.setLineDash([6,4]); c.lineDashOffset=-t*8*(i%2?-1:1);
+    c.beginPath(); c.arc(cx,cy,R*fr,0,6.3); c.stroke();
+  });
+  c.setLineDash([]); c.globalAlpha=1;
+  if(S.size>=IRON_AT){ c.fillStyle='#c8ccd8'; c.globalAlpha=0.9; c.beginPath(); c.arc(cx,cy,Math.max(3,R*0.1),0,6.3); c.fill(); c.globalAlpha=1; }
+  // particles
+  for(let i=particles.length-1;i>=0;i--){ const p=particles[i];
+    p.d-=p.v*dt; p.a+=p.w*dt*(1+ (W/2)/Math.max(p.d,20)*0.3);
+    if(p.d<R){ particles.splice(i,1); continue; }
+    c.globalAlpha=Math.min(1,(p.d-R)/40); c.fillStyle=p.c;
+    c.fillRect(cx+Math.cos(p.a)*p.d,cy+Math.sin(p.a)*p.d,2,2); }
+  c.globalAlpha=1;
+  // floating text
+  c.font='600 14px system-ui,sans-serif'; c.textAlign='center';
+  for(let i=texts.length-1;i>=0;i--){ const f=texts[i]; f.life-=dt*1.1; f.y-=dt*34; if(f.life<=0){texts.splice(i,1);continue;}
+    c.globalAlpha=f.life; c.fillStyle='#ffd9a0'; c.fillText(f.t,f.x,f.y); }
+  c.globalAlpha=1;
+  if(S.size<IGNITE){ c.fillStyle='rgba(232,236,255,.7)'; c.font='12px system-ui,sans-serif'; c.fillText('Tap the star to gather gas',cx,W-14); }
+}
+update(true);
+if(offlineMsg) setTimeout(()=>toast(offlineMsg),600);
+addEventListener('beforeunload',save);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
