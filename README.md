@@ -8,17 +8,16 @@ Open `index.html` in a browser. No build step, no dependencies.
 
 ## Deploy to Cloudflare Workers
 
-`worker/worker.js` is `index.html` embedded in a single-file Worker.
+`worker.js` is `index.html` embedded in a single-file Worker, configured by `wrangler.toml`.
 
 ```sh
-cd worker
 npx wrangler deploy
 ```
 
 After editing `index.html`, regenerate the worker:
 
 ```sh
-node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');fs.writeFileSync('worker/worker.js','// Stellar Forge: single-file Cloudflare Worker\nconst HTML = '+JSON.stringify(h)+';\n\nexport default {\n  async fetch() {\n    return new Response(HTML, { headers: { \"content-type\": \"text/html; charset=utf-8\", \"cache-control\": \"public, max-age=300\" } });\n  },\n};\n')"
+node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');fs.writeFileSync('worker.js','// Stellar Forge: single-file Cloudflare Worker\nconst HTML = '+JSON.stringify(h)+';\n\nexport default {\n  async fetch() {\n    return new Response(HTML, { headers: { \"content-type\": \"text/html; charset=utf-8\", \"cache-control\": \"public, max-age=300\" } });\n  },\n};\n')"
 ```
 
 ## Pacing simulation
