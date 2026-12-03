@@ -13,7 +13,7 @@ Stellar Forge: an idle/incremental browser game about fusion in a star. Currency
 | `index.html` | The whole game: markup, CSS, JS. Source of truth. |
 | `worker.js` | Cloudflare Worker that serves `index.html`. **Generated. Do not edit by hand.** |
 | `wrangler.toml` | Worker config. Name must stay `star-fusion-idler` to match the Cloudflare project. |
-| `tools/pacing-sim.js` | Greedy-buyer simulation of one run, for balance checks. |
+| `tools/pacing-sim.js` | Greedy-buyer simulation of one run (with the real sky physics and one tap per second aimed at the oldest body, landing up to 14 px off-centre), for balance checks. Prints runs at 0, 2, 5 and 10 stardust, idle, 2 taps/s, and perfect/sloppy aim. |
 | `GDD.md` | Game design document. |
 
 ## Commands
@@ -36,9 +36,10 @@ There is no build step and no package.json. Open `index.html` in a browser to pl
 
 ## Architecture
 
-- `index.html` has one `<script>`. Near the top is the **core block** between `/*CORE_START*/` and `/*CORE_END*/`: constants (`ELEMENTS`, `UPGRADES`, `STAGES`, thresholds) and pure functions (`mps`, `clickGain`, `unitCost`, `bulkCost`, `maxAfford`, `dustGain`, `advance`, and so on). They take the state `S` and return values. No DOM access inside the block.
-- Below it: number formatting, state load and save, DOM construction and updates, actions (`buyEl`, `buyUp`, `accrete`, `collapse`), then the canvas drawing and the `requestAnimationFrame` loop.
+- `index.html` has one `<script>`. Near the top is the **core block** between `/*CORE_START*/` and `/*CORE_END*/`: constants (`ELEMENTS`, `UPGRADES`, `STAGES`, thresholds) and pure functions (`mps`, `clickGain`, `unitCost`, `bulkCost`, `maxAfford`, `dustGain`, `advance`, `growth`, the sky functions `stepSky` and `tapSky`, and so on). They take the state `S` (and the `sky` object) and return values. No DOM access inside the block. Random numbers are passed in (`rnd`) so the sim can seed them.
+- Below it: number formatting, state load and save, DOM construction and updates, actions (`buyEl`, `buyUp`, `flare`, `land`, `collapse`), then the canvas drawing and the `requestAnimationFrame` loop.
 - UI updates run about every 100 ms, not every frame. Saving runs every 5 seconds.
+- **Debug mode:** open the page with `?debug`. All reactor and upgrade purchases are free and unlimited (Max buys 100), and `save()` does nothing, so the real save is never touched. A banner shows when it is on. Locked elements and upgrades still unlock by size.
 - `tools/pacing-sim.js` reads the core block out of `index.html` and runs it in a function. That is why the markers must stay and the block must stay free of DOM code.
 
 ## Rules
@@ -54,11 +55,12 @@ There is no build step and no package.json. Open `index.html` in a browser to pl
 
 ## Balance quick reference
 
-- Reactor cost: `base × growth^n`, growth 1.25 (minus 0.01 per pulsar, floor 1.15).
+- Reactor cost: `base × growth^n`, growth 1.27 (minus 0.01 per pulsar, floor 1.15), plus 0.012 per stardust (capped at +0.30). See `growth(S)`.
+- Mass comes from drifting asteroids and nebulae (`SKY` constants, `stepSky`, `tapSky`). Each has a random mass (0.4 to 1.6 × its kind's average) and is drawn bigger the more it carries. A tap fires a solar flare at the one body it is aimed at (`pickTarget`) and only that body is hurried. A tap near a body's centre adds to a stacking mass multiplier on it (`SKY.precise`, `SKY.sharp`, `SKY.multCap`: +0.4 at dead centre, none beyond 24 px, up to ×4). The button flares at a random body with no multiplier. The click upgrades and pulsars scale how much they carry. The sky is transient and never saved.
 - Milestones at 10, 25, 50, 100, 150, 200, 300 owned each double an element's output.
 - Collapse: iron appears at 10,000 M☉, collapse at 20,000, black hole at 50,000.
-- Stardust: +25% all fusion each, 1 per 10,000 M☉ size. Pulsar: cheaper reactors, +50% taps. Singularity: ×2 all fusion.
-- First-run target with perfect play: about 38 minutes to 20,000 M☉.
+- Stardust: +25% all fusion each, 1 per 10,000 M☉ size, but pricier reactors. Pulsar: cheaper reactors, +50% mass per asteroid and nebula. Singularity: ×2 all fusion.
+- First-run target with a plausible human aim (14 px): about 40 minutes to 20,000 M☉ (38 with perfect aim, 44 with no taps).
 
 ## Git
 
