@@ -60,6 +60,7 @@ There is no build step and no package.json. Open `index.html` in a browser to pl
 - Milestones at 10, 25, 50, 100, 150, 200, 300 owned each double an element's output.
 - Collapse: iron appears at 10,000 M☉, collapse at 20,000, black hole at 50,000.
 - Stardust: +25% all fusion each, 1 per 10,000 M☉ size, but pricier reactors. Pulsar: cheaper reactors, +50% mass per asteroid and nebula. Singularity: ×2 all fusion.
+- Remnant Lab (`LAB`, `applyLab`, `collapseAt`, `offlineCap`): spends from `S.dust − S.spent`, so spending never lowers the stardust bonus. The sim's Lab rows pass levels to `run()`.
 - First-run target with a plausible human aim (14 px): about 40 minutes to 20,000 M☉ (38 with perfect aim, 44 with no taps).
 
 ## Git

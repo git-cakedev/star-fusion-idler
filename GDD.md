@@ -141,6 +141,23 @@ From 10,000 M☉ the iron core appears and the Core collapse panel shows. At 20,
 
 All remnant bonuses are permanent and stack across runs. A collapse resets mass, size, reactors and upgrades.
 
+### 4.9 Remnant Lab
+
+A panel that appears once the player has any stardust. It sells permanent, levelled improvements paid with stardust. Spending does **not** lower the stardust count used for the +25% fusion bonus or the reactor-cost penalty: the Lab spends from a separate pool, `stardust earned − stardust spent` (`S.spent`). Each purchase asks for confirmation.
+
+| Item | Levels and cost (✦) | Effect per level | Takes effect |
+|---|---|---|---|
+| Seed reactors | 1, 2, 3 | Each new star starts with 5 more hydrogen reactors (5, 10, 15). | Next star |
+| Fossil physics | 1, 2, 4 | Each new star starts with the next stellar upgrade already bought (Accretion disc, then Proton chain boost, then Helium flash). | Next star |
+| Long night | 1, 2 | Offline cap 8 h → 12 h → 24 h. | Now |
+| Brittle core | 2, 3 | Collapse threshold 20,000 → 18,000 → 16,000 M☉. Stardust is still 1 per 10,000 M☉, so collapsing at the lower threshold gives less. | Now |
+
+Maxing the Lab costs 19 stardust, a few supernovae's worth.
+
+### 4.10 Records and achievements
+
+A Records card shows this star's age, stars collapsed (by remnant), fastest collapse, biggest star and mass gathered across all stars. Ten achievements are listed beneath it and toast when earned: First light, Giant (100 M☉), Full ladder (a reactor of every element), Centurion (100 of one element), Fully upgraded, Bullseye (land a body at ×4), Core collapse, Remnant collector (one of each remnant), Quick burn (collapse within 20 minutes), Hypergiant (100,000 M☉). They are cosmetic. Saves from before records began have no known birth time, so their current star cannot set a fastest-collapse record.
+
 ## 5. Progression and pacing
 
 Targets measured with the greedy-buyer simulation in `tools/pacing-sim.js` (perfect play, one tap per second aimed at the oldest drifting body, using the real sky physics from the core block):
@@ -153,6 +170,17 @@ Targets measured with the greedy-buyer simulation in `tools/pacing-sim.js` (perf
 | With 5 stardust | about 21 minutes | 17 |
 | With 10 stardust | about 15 minutes | 11 |
 | With 1 singularity | about 21 minutes | 19 |
+
+Remnant Lab runs (0 stardust held, 1 tap/s, 14 px aim), from the sim's Lab rows:
+
+| Lab levels | Reaches the collapse threshold |
+|---|---|
+| Seed reactors 3 | about 32 minutes |
+| Fossil physics 3 | about 31 minutes |
+| Both 3 | about 27 minutes |
+| Both 3, Brittle core 2 (16,000 M☉) | about 26 minutes |
+
+The Lab mostly speeds the opening (size 10 in about 1 minute with both maxed, against 8) and does not change runs without it.
 
 Stardust now carries a cost: the more you hold, the less each one speeds up a run (about 8% slower than before at 0 to 2 stardust, about 34% slower at 10). Real players are less efficient, so expect longer. A black hole at 50,000 M☉ adds a few minutes over a supernova.
 
@@ -187,7 +215,7 @@ A canvas draws:
 
 ### 6.3 Feedback
 
-- Toasts for unlocks, ignition, offline gains and collapses.
+- Toasts for unlocks, ignition, offline gains, collapses, Lab purchases and achievements. Toasts queue, so two at once are both shown.
 - A full-screen flash on collapse: white for a supernova, pale blue for a neutron star, black for a black hole.
 - Confirmation dialogs for collapse and reset.
 
@@ -198,7 +226,9 @@ Under 0.01 shows four decimals, under 1 shows three, under 100 shows two, then s
 ## 7. Persistence
 
 - Autosave to `localStorage` every 5 seconds and on page unload. Key: `stellar-forge-v1`.
-- Offline progress is credited at the current production rate, capped at 8 hours.
+- Offline progress is credited at the current production rate, capped at 8 hours (12 or 24 with the Long night Lab item).
+- Time a tab spends in the background is measured on the wall clock and credited the same way when the tab returns. Browsers pause animation frames in hidden tabs, so without this the time was lost. The sky does not run while away.
+- Saves also happen when the tab is hidden and on `pagehide`, since mobile browsers often skip `beforeunload`.
 - Loading merges saved data over a fresh state, so new fields get defaults and old saves keep working.
 - Storage can be blocked or empty in some environments. The game works without it but will not remember progress.
 - Debug mode (`?debug` in the URL) makes purchases free and unlimited for testing. It never writes to storage, so a debug session cannot overwrite a real save.
@@ -214,7 +244,6 @@ Under 0.01 shows four decimals, under 1 shows three, under 100 shows two, then s
 
 - Sound and music.
 - Save export and import.
-- Achievements.
 - Multiple stars at once.
 - Localisation.
 
@@ -223,8 +252,7 @@ Under 0.01 shows four decimals, under 1 shows three, under 100 shows two, then s
 - Make later elements matter more in the first run.
 - Visual change per remnant (a neutron-star or black-hole screen, or a remnant badge in the header).
 - Binary systems and mass transfer.
-- Achievements and a stats screen.
 - Save export and import.
 - A sound pass: a soft hum that rises with production, a chime on unlocks.
 - Reduced-motion setting for the canvas.
-- A "prestige tree" for stardust, pulsars and singularities.
+- Extend the Remnant Lab with items bought by pulsars or singularities.

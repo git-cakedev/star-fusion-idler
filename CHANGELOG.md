@@ -2,6 +2,22 @@
 
 All notable changes to Stellar Forge (`star-fusion-idler`). This log was written retroactively from the git history, so dates are commit dates. Save key is `stellar-forge-v1` throughout, and no saved fields have changed.
 
+## 2026-12-03 (later)
+
+### Added
+- Remnant Lab. Spend stardust on Seed reactors, Fossil physics (start with early upgrades), Long night (offline cap 12 h, 24 h) and Brittle core (collapse at 18,000 or 16,000 M☉). Spending keeps the stardust's fusion bonus.
+- Records card: this star's age, collapses by remnant, fastest collapse, biggest star, lifetime mass. Ten achievements.
+- Pacing sim rows for Lab levels.
+
+### Fixed
+- Progress in a background tab. Hidden-tab time is now credited on return instead of being lost.
+- Unlock toasts showed only on the first star. They now show every run.
+- Ignition showed two toasts at once and only the second was seen. Toasts now queue.
+- Saves on `pagehide` and when the tab is hidden, for mobile browsers.
+
+### Saves
+New fields with defaults: `lab`, `spent`, `ach`, `total`, `best`, `novae`, `started`. Key unchanged (`stellar-forge-v1`); old saves load as before.
+
 ## 2026-12-03
 
 ### Added

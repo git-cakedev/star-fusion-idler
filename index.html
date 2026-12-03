@@ -57,6 +57,18 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
 .bar>div{height:100%;background:linear-gradient(90deg,#ff7a5a,#ffb347);width:0}
 .sn{border-color:#6b2a45;background:linear-gradient(180deg,#2a1226,#14091a)}
 .sn p{margin:4px 0 8px;font-size:13px;color:#d9c3d4}
+.lab{border-color:#3a3570;background:linear-gradient(180deg,#1a1840,#0e0d22)}
+.lab .lv{font-weight:500;color:var(--dim);font-size:11px}
+.stats2{display:grid;gap:4px;margin-bottom:10px;font-size:13px}
+.stats2 div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 2px}
+.stats2 span{color:var(--dim)}
+.stats2 b{font-variant-numeric:tabular-nums;text-align:right}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.ach{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#0a0d1c;opacity:.5}
+.ach.on{opacity:1;border-color:#6a5a2a;background:linear-gradient(180deg,#221c0c,#0f0d06)}
+.ach b{display:block;font-size:12px}
+.ach.on b{color:var(--accent)}
+.ach span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);background:#1b2142;border:1px solid #4a5693;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:10;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20;transition:opacity 1.2s ease-out}
@@ -112,11 +124,23 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
         <div class="empty" id="upempty"></div>
       </div>
 
+      <div class="card lab" id="labCard" style="display:none;margin-bottom:12px">
+        <h2><span>Remnant Lab</span><span>✦ stardust</span></h2>
+        <div class="sub" id="labNote" style="margin:-2px 2px 8px"></div>
+        <div class="upgs" id="lab"></div>
+      </div>
+
       <div class="card sn" id="snCard" style="display:none">
         <h2><span>Core collapse</span></h2>
         <p id="snText"></p>
         <div class="bar"><div id="snBar"></div></div>
         <div id="snOpts" style="display:grid;gap:8px;margin-top:10px"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h2><span>Records</span><span id="achCount"></span></h2>
+        <div class="stats2" id="stats"></div>
+        <div class="achs" id="achs"></div>
       </div>
 
       <div class="foot">
@@ -173,8 +197,29 @@ const STAGES = [
   {max:20000,  name:'Supergiant', col:[255,110,100]},
   {max:Infinity,name:'Core collapse imminent',col:[255,90,140]},
 ];
+// Remnant Lab: permanent purchases paid with stardust. Spending never lowers S.dust, so the +25% fusion (and the
+// reactor-cost penalty) still count every stardust ever earned. S.spent tracks what the Lab has used.
+// costs[i] is the price of level i+1. Levels are saved in S.lab.
+const OFFLINE_HOURS = [8,12,24], CORE_STEP = 2000, SEED_STEP = 5;
+const LAB = [
+  {id:'seed', name:'Seed reactors', costs:[1,2,3], desc:l=>`Each new star starts with ${SEED_STEP*l} hydrogen reactors.`},
+  {id:'keep', name:'Fossil physics', costs:[1,2,4], desc:l=>`Each new star starts with ${UPGRADES.slice(0,l).map(u=>u.name).join(', ')} already bought.`},
+  {id:'night',name:'Long night',     costs:[1,2],   desc:l=>`Offline progress is credited for up to ${OFFLINE_HOURS[l]} hours.`},
+  {id:'core', name:'Brittle core',   costs:[2,3],   desc:l=>`The iron core fails at ${(COLLAPSE_AT-CORE_STEP*l).toLocaleString('en-US')} M☉ instead of ${COLLAPSE_AT.toLocaleString('en-US')}.`},
+];
 function stageOf(size){ for(const s of STAGES) if(size<s.max) return s; return STAGES[STAGES.length-1]; }
-function fresh(){ return {mass:START,size:START,owned:{},upg:{},dust:0,pulsars:0,holes:0,runs:0,peak:0,t:Date.now()}; }
+function fresh(){ return {mass:START,size:START,owned:{},upg:{},dust:0,pulsars:0,holes:0,runs:0,peak:0,t:Date.now(),
+  lab:{},spent:0,ach:{},total:0,best:0,novae:0,started:Date.now()}; }
+function labLv(S,id){ return (S.lab&&S.lab[id])||0; }
+function labFunds(S){ return (S.dust||0)-(S.spent||0); }
+function offlineCap(S){ return OFFLINE_HOURS[Math.min(labLv(S,'night'),OFFLINE_HOURS.length-1)]*3600; }
+function collapseAt(S){ return COLLAPSE_AT-CORE_STEP*labLv(S,'core'); }
+// Apply the Lab's start-of-run bonuses to a fresh star.
+function applyLab(S){
+  const n=SEED_STEP*labLv(S,'seed'); if(n) S.owned.H=(S.owned.H||0)+n;
+  for(const u of UPGRADES.slice(0,labLv(S,'keep'))) S.upg[u.id]=1;
+  return S;
+}
 function milestoneMult(n){ let m=1; for(const k of MILESTONES) if(n>=k) m*=2; return m; }
 function dustMult(S){ return (1+0.25*S.dust)*Math.pow(2,S.holes||0); }
 function dustGrowth(S){ return Math.min(DUST_GROWTH_CAP,DUST_GROWTH*(S.dust||0)); }
@@ -187,9 +232,9 @@ function clickGain(S){ return (0.002+0.05*mps(S))*upMult(S,'click')*(1+0.5*(S.pu
 function unitCost(e,n,g=GROWTH){ return e.base*Math.pow(g,n); }
 function bulkCost(e,n,k,g=GROWTH){ return e.base*Math.pow(g,n)*(Math.pow(g,k)-1)/(g-1); }
 function maxAfford(e,n,mass,g=GROWTH){ const c=unitCost(e,n,g); if(mass<c) return 0; return Math.floor(Math.log(1+mass*(g-1)/c)/Math.log(g)); }
-function dustGain(S){ return S.size>=COLLAPSE_AT?Math.floor(S.size/10000):0; }
-function advance(S,dt){ const g=perSec(S)*dt; S.mass+=g; S.size+=g; if(S.size>S.peak) S.peak=S.size; return g; }
-function addMass(S,g){ S.mass+=g; S.size+=g; if(S.size>S.peak) S.peak=S.size; }
+function dustGain(S){ return S.size>=collapseAt(S)?Math.floor(S.size/10000):0; }
+function addMass(S,g){ S.mass+=g; S.size+=g; S.total=(S.total||0)+g; if(S.size>S.peak) S.peak=S.size; }
+function advance(S,dt){ const g=perSec(S)*dt; addMass(S,g); return g; }
 /* drifting mass. The sky is transient (never saved): {list:[{a,d,d0,kind,m,mult,boost,ph}], t} in polar coords around the star. */
 function starRadius(S){ return 26+104*(1-Math.exp(-Math.log10(Math.max(S.size,START)/START)/3.4)); }
 function skyDist(S){ return Math.min(176,Math.max(140,starRadius(S)+80)); }
@@ -264,8 +309,10 @@ const DEBUG=(()=>{ try{ return /(^|[?&])debug(=1|=true)?(&|$)/.test(location.sea
 let S=fresh(), buyAmt=1, offlineMsg='';
 try{
   const raw=localStorage.getItem(KEY);
-  if(raw){ const d=JSON.parse(raw); S=Object.assign(fresh(),d); S.owned=d.owned||{}; S.upg=d.upg||{};
-    const away=Math.min((Date.now()-(d.t||Date.now()))/1000, 8*3600);
+  if(raw){ const d=JSON.parse(raw); S=Object.assign(fresh(),d); S.owned=d.owned||{}; S.upg=d.upg||{}; S.lab=d.lab||{}; S.ach=d.ach||{};
+    if(d.total==null) S.total=Math.max(S.peak||0,S.size); // saves from before lifetime stats: start from the best known figure
+    if(d.started==null) S.started=0; // this star's birth time is unknown, so it can't set a fastest-collapse record
+    const away=Math.min((Date.now()-(d.t||Date.now()))/1000, offlineCap(S));
     if(away>20){ const g=advance(S,away); if(g>0) offlineMsg='While you were away: +'+fmt(g)+' M☉'; } }
 }catch(e){}
 function save(){ if(DEBUG) return; S.t=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
@@ -287,7 +334,19 @@ const ironCard=document.createElement('div'); ironCard.className='el locked';
 ironCard.innerHTML=`<div class="sym" style="background:#b8bcc8">Fe</div><div><div class="nm">Iron</div><div class="pr">Fusion dead end</div><div class="ct"></div></div><div class="sub" style="text-align:right;max-width:110px">Absorbs energy</div>`;
 elBox.appendChild(ironCard);
 
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2600); }
+// Toasts queue up and show one after another, so two at once (an unlock and an achievement, say) are both seen.
+const toastQ=[];
+function toast(msg){
+  if(toastQ.includes(msg)) return;
+  toastQ.push(msg); if(toastQ.length>5) toastQ.shift();
+  if(!toast.busy) nextToast();
+}
+function nextToast(){
+  const t=$('#toast'), m=toastQ.shift();
+  if(m==null){ toast.busy=false; return; }
+  toast.busy=true; t.textContent=m; t.classList.add('show');
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(nextToast,350); },toastQ.length?1800:2600);
+}
 
 /* ---------- actions ---------- */
 function buyEl(e){
@@ -317,6 +376,7 @@ function flare(x,y){
 // A drifting body reached the star: bank its mass.
 function land(b){
   const g=bodyMass(S,b); addMass(S,g);
+  if((b.mult||1)>=SKY.multCap-1e-9) grantAch('cap');
   const R=radius(), ca=Math.cos(b.a), sa=Math.sin(b.a), x=W/2+ca*R, y=W/2+sa*R;
   texts.push({x:x+ca*8,y:y+sa*8,t:'+'+fmt(g)+(b.mult>1.02?' ×'+b.mult.toFixed(2):''),life:1});
   for(let i=0;i<(b.kind==='cloud'?10:5);i++){ const s=30+Math.random()*60, sp=(Math.random()-.5)*1.6; sparks.push({x,y,vx:Math.cos(b.a+sp)*s,vy:Math.sin(b.a+sp)*s,life:1}); }
@@ -337,32 +397,71 @@ function askModal(title,text,yes,cb){
   $('#mNo').onclick=()=>$('#modal').classList.remove('show');
 }
 const REMNANTS=[
-  {id:'nova',name:'Supernova',need:COLLAPSE_AT,desc:S=>`Gain ${dustGain(S)} stardust: +25% to all fusion each, but each one makes every new reactor cost a little more (+${DUST_GROWTH} cost growth). Best for fast, steady restarts.`,
+  {id:'nova',name:'Supernova',need:S=>collapseAt(S),desc:S=>`Gain ${dustGain(S)} stardust: +25% to all fusion each, but each one makes every new reactor cost a little more (+${DUST_GROWTH} cost growth). Best for fast, steady restarts.`,
    ask:S=>`Your star explodes and you gain ${dustGain(S)} stardust (+${dustGain(S)*25}% to all fusion, permanently). Reactors will grow ${(dustGain(S)*DUST_GROWTH).toFixed(3)} more expensive per unit.`},
-  {id:'ns',name:'Neutron star',need:COLLAPSE_AT,desc:S=>`Gain 1 pulsar: reactors grow cheaper (−0.01 cost growth, to a minimum of 1.15) and asteroids and nebulae carry +50% more mass.`,
+  {id:'ns',name:'Neutron star',need:S=>collapseAt(S),desc:S=>`Gain 1 pulsar: reactors grow cheaper (−0.01 cost growth, to a minimum of 1.15) and asteroids and nebulae carry +50% more mass.`,
    ask:S=>`The core collapses into a neutron star. You gain 1 pulsar: cheaper reactors and +50% mass from asteroids and nebulae, permanently. No stardust.`},
-  {id:'bh',name:'Black hole',need:BH_AT,desc:S=>`Gain 1 singularity: ×2 to all fusion, permanently (stacks multiplicatively). Needs a ${fmt(BH_AT)} M☉ star.`,
+  {id:'bh',name:'Black hole',need:()=>BH_AT,desc:S=>`Gain 1 singularity: ×2 to all fusion, permanently (stacks multiplicatively). Needs a ${fmt(BH_AT)} M☉ star.`,
    ask:S=>`The core collapses past the event horizon. You gain 1 singularity: all fusion ×2, permanently. No stardust.`},
 ];
 const optBtns={};
 REMNANTS.forEach(r=>{ const b=document.createElement('button'); b.className='btn up'; b.addEventListener('click',()=>collapse(r.id)); $('#snOpts').appendChild(b); optBtns[r.id]=b; });
 function collapse(id){
-  const r=REMNANTS.find(x=>x.id===id); if(!r||S.size<r.need) return;
+  const r=REMNANTS.find(x=>x.id===id); if(!r||S.size<r.need(S)) return;
   askModal(r.name+'?',r.ask(S)+' You restart as a new protostar.','Collapse',()=>{
+    if(S.size<r.need(S)) return;
     const f=$('#flash'); f.style.background=id==='bh'?'#000':id==='ns'?'#bfe9ff':'#fff';
     f.style.transition='none'; f.style.opacity=1; void f.offsetWidth; f.style.transition='opacity 1.4s ease-out'; f.style.opacity=0;
-    const keep={dust:S.dust,pulsars:S.pulsars||0,holes:S.holes||0,runs:S.runs+1,peak:Math.max(S.peak,S.size)};
-    if(id==='nova') keep.dust+=dustGain(S); else if(id==='ns') keep.pulsars++; else keep.holes++;
-    S=Object.assign(fresh(),keep); lastKey=''; lastUpKey=''; particles.length=0; clearSky(); save();
+    const took=S.started?(Date.now()-S.started)/1000:0;
+    const keep={dust:S.dust,pulsars:S.pulsars||0,holes:S.holes||0,runs:S.runs+1,peak:Math.max(S.peak,S.size),
+      lab:S.lab,spent:S.spent||0,ach:S.ach,total:S.total,novae:S.novae||0,best:took&&(!S.best||took<S.best)?took:S.best};
+    if(id==='nova'){ keep.dust+=dustGain(S); keep.novae++; } else if(id==='ns') keep.pulsars++; else keep.holes++;
+    S=applyLab(Object.assign(fresh(),keep)); newRun(); save();
     toast(id==='nova'?'Supernova! Stardust gained.':id==='ns'?'A pulsar is born.':'A black hole forms.');
   });
 }
-$('#reset').addEventListener('click',()=>askModal('Reset everything?','This wipes your star, upgrades and stardust.','Reset',()=>{
-  S=fresh(); lastKey=''; lastUpKey=''; clearSky(); save(); toast('Fresh gas cloud.');
+// Clear per-run UI state after a collapse or reset.
+function newRun(){ lastKey=''; lastUpKey=''; lastLabKey=''; announced={}; particles.length=0; clearSky(); update(true); }
+$('#reset').addEventListener('click',()=>askModal('Reset everything?','This wipes your star, upgrades, stardust, the Remnant Lab, records and achievements.','Reset',()=>{
+  S=fresh(); newRun(); save(); toast('Fresh gas cloud.');
 }));
 
+/* ---------- Remnant Lab ---------- */
+$('#lab').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-id]'); if(b) buyLab(b.dataset.id); });
+function buyLab(id){
+  const it=LAB.find(x=>x.id===id); if(!it) return;
+  const lv=labLv(S,id), c=it.costs[lv]; if(c==null||(!DEBUG&&labFunds(S)<c)) return;
+  const now=id==='night'||id==='core';
+  const text=`${it.desc(lv+1)} ${now?'This takes effect now.':'This takes effect from your next star.'}`+
+    (DEBUG?'':` Your stardust's +25% fusion bonus is kept.`);
+  askModal(`${it.name} ${lv+1}?`,text,DEBUG?'Buy (free)':`Spend ${c} ✦`,()=>{
+    if(labLv(S,id)!==lv||(!DEBUG&&labFunds(S)<c)) return;
+    if(!DEBUG) S.spent=(S.spent||0)+c;
+    S.lab[id]=lv+1; lastLabKey=''; update(true); save();
+    toast(`${it.name} ${lv+1} acquired.`);
+  });
+}
+
+/* ---------- records and achievements ---------- */
+const ACH=[
+  {id:'ignite',  name:'First light',       desc:'Ignite hydrogen.',                                     test:S=>S.size>=IGNITE||S.runs>0},
+  {id:'giant',   name:'Giant',             desc:'Grow a star to 100 M☉.',                               test:S=>Math.max(S.peak,S.size)>=100},
+  {id:'ladder',  name:'Full ladder',       desc:'Own a reactor of every element in one star.',          test:S=>ELEMENTS.every(e=>(S.owned[e.id]||0)>0)},
+  {id:'century', name:'Centurion',         desc:'Own 100 reactors of one element.',                     test:S=>ELEMENTS.some(e=>(S.owned[e.id]||0)>=100)},
+  {id:'allup',   name:'Fully upgraded',    desc:'Buy every stellar upgrade in one star.',               test:S=>UPGRADES.every(u=>S.upg[u.id])},
+  {id:'cap',     name:'Bullseye',          desc:`Land an asteroid or nebula at the full ×${SKY.multCap} multiplier.`, test:()=>false},
+  {id:'collapse',name:'Core collapse',     desc:'Collapse your first star.',                            test:S=>S.runs>0},
+  {id:'trinity', name:'Remnant collector', desc:'Make a supernova, a neutron star and a black hole.',    test:S=>S.dust>0&&S.pulsars>0&&S.holes>0},
+  {id:'fast',    name:'Quick burn',        desc:'Collapse a star within 20 minutes of its birth.',      test:S=>S.best>0&&S.best<1200},
+  {id:'huge',    name:'Hypergiant',        desc:'Grow a star to 100,000 M☉.',                           test:S=>Math.max(S.peak,S.size)>=1e5},
+];
+let achQuiet=true; // the first check after loading grants silently, so old saves don't get a burst of toasts
+function grantAch(id){ if(S.ach[id]) return; const a=ACH.find(x=>x.id===id); if(!a) return; S.ach[id]=1; lastRecKey=''; if(!achQuiet) toast('Achievement: '+a.name); }
+function checkAch(){ for(const a of ACH) if(!S.ach[a.id]&&a.test(S)) grantAch(a.id); achQuiet=false; }
+function fmtTime(s){ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h?`${h}h ${m}m`:m?`${m}m ${x}s`:`${x}s`; }
+
 /* ---------- UI update ---------- */
-let lastKey='', lastUpKey='', announced={};
+let lastKey='', lastUpKey='', lastLabKey='', lastRecKey='', announced={};
 function update(force){
   const rate=perSec(S);
   $('#mass').textContent=fmt(S.mass); $('#size').textContent=fmt(S.size); $('#mps').textContent=fmt(rate);
@@ -375,7 +474,7 @@ function update(force){
   let nextShown=false;
   for(const e of ELEMENTS){
     const c=cards[e.id], n=S.owned[e.id]||0, open=S.size>=e.unlock;
-    if(open && !announced[e.id]){ announced[e.id]=1; if(S.size>START+0.001 && !force) toast(e.name+' fusion unlocked!'); if(e.id==='H'&&!force) toast('Ignition! Hydrogen fusion begins.'); }
+    if(open && !announced[e.id]){ announced[e.id]=1; if(!force) toast(e.id==='H'?'Ignition! Hydrogen fusion begins.':e.name+' fusion unlocked!'); }
     const hidden=!open && nextShown; c.root.style.display=hidden?'none':'';
     if(!open && !nextShown) nextShown=true;
     c.root.classList.toggle('locked',!open);
@@ -390,7 +489,8 @@ function update(force){
     c.btn.disabled=!DEBUG&&S.mass<cost;
   }
   ironCard.style.display=S.size>=IRON_AT?'':'none';
-  ironCard.querySelector('.ct').textContent=S.size>=COLLAPSE_AT?'The core has failed.':'Core growing… '+fmt(S.size)+' / '+COLLAPSE_AT+' M☉';
+  const CA=collapseAt(S);
+  ironCard.querySelector('.ct').textContent=S.size>=CA?'The core has failed.':'Core growing… '+fmt(S.size)+' / '+fmt(CA)+' M☉';
   // upgrades
   const vis=UPGRADES.filter(u=>!S.upg[u.id]&&S.size>=u.req).slice(0,6);
   const key=vis.map(u=>u.id).join(',');
@@ -404,11 +504,37 @@ function update(force){
   // supernova
   const showSn=S.size>=IRON_AT; $('#snCard').style.display=showSn?'':'none';
   if(showSn){
-    $('#snBar').style.width=Math.min(100,S.size/COLLAPSE_AT*100)+'%';
-    $('#snText').textContent=S.size>=COLLAPSE_AT?'The iron core has failed. Choose what remains, or keep growing: a bigger star can become a black hole.':`Iron fusion absorbs energy instead of releasing it. At ${fmt(COLLAPSE_AT)} M☉ the core will fail.`;
-    for(const r of REMNANTS){ const b=optBtns[r.id], ok=S.size>=r.need;
-      const h=`<b>${r.name}</b><span>${r.desc(S)}</span><i>${ok?'Available':'Needs '+fmt(r.need)+' M☉'}</i>`;
+    $('#snBar').style.width=Math.min(100,S.size/CA*100)+'%';
+    $('#snText').textContent=S.size>=CA?'The iron core has failed. Choose what remains, or keep growing: a bigger star can become a black hole.':`Iron fusion absorbs energy instead of releasing it. At ${fmt(CA)} M☉ the core will fail.`;
+    for(const r of REMNANTS){ const b=optBtns[r.id], need=r.need(S), ok=S.size>=need;
+      const h=`<b>${r.name}</b><span>${r.desc(S)}</span><i>${ok?'Available':'Needs '+fmt(need)+' M☉'}</i>`;
       if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; } b.disabled=!ok; }
+  }
+  // Remnant Lab: shown once the player has had stardust
+  const labOn=S.dust>0||Object.keys(S.lab).length>0||DEBUG;
+  $('#labCard').style.display=labOn?'':'none';
+  const labKey=labOn?JSON.stringify(S.lab)+'|'+labFunds(S):'';
+  if(labOn&&(labKey!==lastLabKey||force)){
+    lastLabKey=labKey;
+    $('#lab').innerHTML=LAB.map(it=>{ const lv=labLv(S,it.id), max=it.costs.length, c=it.costs[lv];
+      const can=c!=null&&(DEBUG||labFunds(S)>=c);
+      return `<button class="btn up" data-id="${it.id}"${can?'':' disabled'}><b>${it.name} <small class="lv">${lv}/${max}</small></b><span>${it.desc(c==null?lv:lv+1)}</span><i>${c==null?'Maxed':DEBUG?'free (debug)':c+' ✦ stardust'}</i></button>`; }).join('');
+    $('#labNote').textContent=`${labFunds(S)} of your ${S.dust} stardust is free to spend. Spending it here keeps its +25% fusion bonus.`;
+  }
+  // records and achievements
+  if(!force) checkAch();
+  const got=ACH.filter(a=>S.ach[a.id]).length, recKey=[S.runs,Math.round(S.best),fmt(S.total),fmt(Math.max(S.peak,S.size)),got,(S.started?Math.floor((Date.now()-S.started)/1000):0)].join('|');
+  if(recKey!==lastRecKey||force){
+    lastRecKey=recKey;
+    $('#achCount').textContent=got+' / '+ACH.length;
+    $('#stats').innerHTML=[
+      ['This star',S.started?fmtTime((Date.now()-S.started)/1000):'age unknown'],
+      ['Stars collapsed',S.runs+(S.runs?` (${[S.novae?S.novae+' supernova'+(S.novae>1?'e':''):'',S.pulsars?S.pulsars+' neutron':'',S.holes?S.holes+' black hole'+(S.holes>1?'s':''):''].filter(Boolean).join(', ')||'before records began'})`:'')],
+      ['Fastest collapse',S.best?fmtTime(S.best):'none yet'],
+      ['Biggest star',fmt(Math.max(S.peak,S.size))+' M☉'],
+      ['Mass gathered, all stars',fmt(S.total)+' M☉'],
+    ].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
+    $('#achs').innerHTML=ACH.map(a=>`<div class="ach${S.ach[a.id]?' on':''}" title="${a.desc}"><b>${S.ach[a.id]?'★':'☆'} ${a.name}</b><span>${a.desc}</span></div>`).join('');
   }
   $('#runinfo').textContent=`Star #${S.runs+1} · biggest star: ${fmt(Math.max(S.peak,S.size))} M☉`;
 }
@@ -427,8 +553,20 @@ function spawnParticle(burst){
 cv.addEventListener('pointerdown',ev=>{
   const r=cv.getBoundingClientRect(); flare((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*W);
 });
-let last=performance.now(), spawnAcc=0, uiAcc=0, saveAcc=0;
+let last=performance.now(), lastWall=Date.now(), spawnAcc=0, uiAcc=0, saveAcc=0;
+// Browsers pause animation frames in background tabs, and each frame is capped at 0.25 s. Time the tab spent hidden
+// is measured on the wall clock and credited like offline progress (fusion only; the sky does not run while away).
+function catchUp(){
+  const nowW=Date.now(), gap=(nowW-lastWall)/1000; lastWall=nowW;
+  if(gap<=1) return;
+  const g=advance(S,Math.min(gap,offlineCap(S)));
+  if(gap>20&&g>0) toast('While you were away: +'+fmt(g)+' M☉');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) save(); else { catchUp(); last=performance.now(); }
+});
 function frame(now){
+  catchUp();
   const dt=Math.min(0.25,(now-last)/1000); last=now;
   advance(S,dt);
   for(const b of stepSky(S,sky,dt,Math.random)) land(b);
@@ -524,6 +662,7 @@ if(DEBUG) $('#dbg').style.display='';
 update(true);
 if(offlineMsg) setTimeout(()=>toast(offlineMsg),600);
 addEventListener('beforeunload',save);
+addEventListener('pagehide',save); // mobile browsers often skip beforeunload
 requestAnimationFrame(frame);
 </script>
 </body>
