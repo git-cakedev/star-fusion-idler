@@ -1,6 +1,31 @@
 # Changelog
 
-All notable changes to Stellar Forge (`star-fusion-idler`). This log was written retroactively from the git history, so dates are commit dates. Save key is `stellar-forge-v1` throughout, and no saved fields have changed.
+All notable changes to Stellar Forge (`star-fusion-idler`). This log was written retroactively from the git history, so dates are commit dates. Save key is `stellar-forge-v1` throughout. Saved fields are only ever added (with defaults), never renamed or removed.
+
+## 2026-12-03 (core burn and stellar system)
+
+### Added
+- Core burn. From 10,000 M☉ the iron core burns the reactors out in order (hydrogen first, one layer every 3 minutes), while a stability line rises. Stay above it to keep the bigger endings open. If the fuel runs out with an unstable core, it collapses into a supernova on its own (only while playing, never offline). No new reactors or fusion upgrades can be bought during the burn.
+- Hypernova remnant: 1 singularity and 1 pulsar. Needs 5,000,000 M☉ and a stable core.
+- Comets. One streaks past every few minutes; tap it for free reactors worth about 90 seconds of fusion income.
+- Planets. Nebulae left alone drift together and merge; about three condense into a planet that orbits and adds income for the rest of the run (up to 3).
+- Precious asteroids after the first supernova: large, glittering, worth x6.
+- Remnants orbit the new star: companion stars from past supernovae (binary, triple and larger systems), neutron stars and black holes. Orbiters pull on each other and taps nudge them (visual only).
+- Tap mass per minute and a combo indicator.
+- Solar wind, comet and body tails, and a collapse blast wave.
+- A one-time parody "ad" when a star first reaches 1 M☉. It is fictional and gives nothing.
+
+### Changed
+- All meters now live on the star: mass, gain, size and tap stats in the corners, and fuel and stability rings inside the star during the burn.
+- New star renderer: granulation, limb darkening, sunspots, chromosphere, prominences and corona streamers.
+- Upgrades cost about a third of what they did. Accretion disc and Gravity well can be bought repeatedly.
+- Stardust has diminishing returns: +25% each up to 8, then toward a ceiling of +250%.
+- Black hole now needs 500,000 M☉ and a stable core (was 50,000).
+- UX: a slim bar on phones once the star scrolls away, gain previews on reactor buttons, highlights on affordable items, collapsible help, larger tap targets, keyboard flare, and reduced motion support.
+- Pacing: first run reaches 20,000 M☉ in about 20 minutes and ends around 37 with the burn. Stardust levels off at about 10 minutes to 20,000 M☉.
+
+### Saves
+- New saved fields, all with defaults: `burn`, `bacc`, `stab`, `planets`, `novae`, `solAd`. Upgrade levels are stored as counts; old saves load as level 1.
 
 ## 2026-12-03
 

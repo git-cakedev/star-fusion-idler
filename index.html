@@ -18,34 +18,66 @@ h1 span{color:var(--accent)}
 .sub{color:var(--dim);font-size:12px}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:820px){.grid{grid-template-columns:380px 1fr;align-items:start}.left{position:sticky;top:12px}}
+@media(max-width:520px){header .sub{display:none}}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.stat .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
-.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.stat .v small{font-size:12px;color:var(--dim);font-weight:500}
-.stat.big{grid-column:1/-1}
-.stat.big .v{font-size:30px;color:var(--accent)}
-#stage{font-size:13px;color:var(--txt)}
-canvas{display:block;width:100%;aspect-ratio:1/1;max-width:380px;margin:4px auto;border-radius:12px;touch-action:manipulation;cursor:pointer;background:#02030a}
-.btn{appearance:none;border:1px solid var(--line);background:#1b2142;color:var(--txt);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;transition:.12s}
+.scene-card{padding:0;overflow:hidden}
+.scene{position:relative;max-width:380px;margin:0 auto;aspect-ratio:1/1}
+.scene canvas{width:100%;height:100%;margin:0;border-radius:0}
+.hud{position:absolute;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000a;line-height:1.1}
+.hud .l{font-size:10px;color:#aab3dd;text-transform:uppercase;letter-spacing:.1em}
+.hud .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.hud .v small{font-size:11px;color:#aab3dd;font-weight:500;margin-left:3px}
+.hud .g{font-size:11px;color:#c9d1f5;margin-top:2px;font-variant-numeric:tabular-nums}
+.hud-tl{left:12px;top:10px}.hud-tl .v{font-size:30px;color:var(--accent)}
+.hud-tr{right:12px;top:10px;text-align:right}
+.hud-bl{left:12px;bottom:10px}
+.hud-br{right:12px;bottom:10px;text-align:right}
+.badges{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;min-height:8px}
+.badges:empty{display:none}
+.badge{font-size:11px;color:#dfe5ff;background:#1b2142;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.scene-body{padding:10px 12px 12px}
+canvas{display:block;touch-action:manipulation;cursor:pointer;background:#02030a}
+details.how{margin-top:10px;font-size:12px;color:var(--dim)}
+details.how summary{cursor:pointer;color:#aab3dd;padding:4px 0;list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:'▸ ';}
+details.how[open] summary::before{content:'▾ ';}
+details.how p{margin:4px 0}
+#mini{position:fixed;left:0;right:0;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(8,10,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .25s}
+#mini.show{transform:none}
+#mini b{font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+#mini .sub{font-variant-numeric:tabular-nums}
+#mini .btn{padding:8px 14px;font-weight:700;background:linear-gradient(180deg,#ffb347,#e8892a);color:#2a1500;border-color:#ffcf8a}
+@media(min-width:820px){#mini{display:none}}
+.btn{appearance:none;border:1px solid var(--line);background:#1b2142;color:var(--txt);border-radius:10px;padding:10px 12px;min-height:44px;font:inherit;font-size:14px;cursor:pointer;transition:.12s}
 .btn:hover:not(:disabled){border-color:#4a5693;background:#232b55}
 .btn:active:not(:disabled){transform:scale(.98)}
+.btn:focus-visible,.seg button:focus-visible,summary:focus-visible,.linkbtn:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+canvas:focus-visible{outline:2px solid #8fb4ff;outline-offset:-2px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.primary{background:linear-gradient(180deg,#ffb347,#e8892a);color:#2a1500;border-color:#ffcf8a;font-weight:700;width:100%;font-size:16px;padding:12px}
 .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#ffc468,#f19a3c)}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:transparent;color:var(--dim);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--dim);padding:10px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{background:#2a3266;color:var(--txt)}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:2px 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
 .el{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#0a0d1c}
 .el.locked{opacity:.5}
+.el.can{border-color:#3d6b57;background:linear-gradient(180deg,#0d1a18,#0a0d1c)}
+.el.can .buy{border-color:#4fae83}
+.buy .gain{color:var(--good);opacity:1}
+.up.can{border-color:#6b5a2e}
+.el.burning{border-color:#ff7a5a;box-shadow:inset 0 0 0 1px #ff7a5a55}
+.el.burnt{opacity:.4}
+.bar.stab>div{background:linear-gradient(90deg,#6aa8ff,#ffe27a)}
+.bar.stab.low>div{background:linear-gradient(90deg,#ff7a5a,#ffb347)}
 .sym{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#07091a}
 .el .nm{font-weight:700;font-size:14px}
 .el .pr{font-size:11px;color:var(--dim)}
 .el .ct{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .el .ct b{color:var(--txt)}
-.buy{min-width:118px;text-align:center;line-height:1.25}
+.buy{min-width:128px;text-align:center;line-height:1.25}
 .buy small{display:block;color:inherit;opacity:.8;font-size:11px}
 .upgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .up{text-align:left;padding:9px 10px}
@@ -66,11 +98,40 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
 #modal h3{margin:0 0 6px}
 #modal p{color:var(--dim);font-size:14px;margin:6px 0 14px}
 .foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px;color:var(--dim);font-size:11px;flex-wrap:wrap}
-.linkbtn{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#ad{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(0,0,0,.82);padding:14px}
+#ad.show{display:grid;animation:adIn .25s ease-out}
+@keyframes adIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#ad .box{position:relative;width:100%;max-width:360px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#ffdf6b,#ff9a3c 55%,#ff5f6d);color:#2a0d00;text-align:center;box-shadow:0 20px 60px #000c;font-family:system-ui,sans-serif}
+#ad .top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(0,0,0,.18);color:#fff}
+#ad .tag{background:#ffe600;color:#000;border-radius:4px;padding:1px 6px;margin-right:6px}
+#adX{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font:700 14px system-ui;cursor:pointer;padding:0}
+#adX:disabled{cursor:default;opacity:1}
+#ad .sun{width:120px;height:120px;margin:18px auto 6px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fffbe0,#ffe14d 45%,#ff9d1a 75%,#ff7a00);box-shadow:0 0 40px #fff36a,0 0 90px #ffb23a;position:relative;animation:adPulse 1.2s ease-in-out infinite}
+#ad .sun::after{content:'😎';position:absolute;inset:0;display:grid;place-items:center;font-size:44px}
+#ad .rays{position:absolute;left:50%;top:84px;width:220px;height:220px;margin-left:-110px;background:repeating-conic-gradient(rgba(255,255,255,.35) 0 10deg,transparent 10deg 30deg);border-radius:50%;animation:adSpin 8s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes adSpin{to{transform:rotate(360deg)}}
+@keyframes adPulse{50%{transform:scale(1.06)}}
+#ad h3{margin:6px 12px 0;font-size:28px;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #c2410c,0 6px 12px #0006;position:relative}
+#ad .big{font-size:17px;font-weight:800;margin:6px 12px 2px;position:relative}
+#ad .small{font-size:12px;margin:2px 14px;opacity:.85}
+#ad .stars{font-size:13px;font-weight:700;margin:8px 0 2px}
+#ad .stars b{color:#fff200;text-shadow:0 1px 0 #a34700;font-size:16px;letter-spacing:1px}
+#ad .quote{font-size:12px;font-style:italic;margin:0 18px 8px}
+#ad ul{list-style:none;padding:0;margin:6px auto 4px;font-size:13px;font-weight:600;display:inline-block;text-align:left}
+#ad li::before{content:'✓ ';color:#0a7a2f;font-weight:900}
+#adCta{display:block;width:calc(100% - 28px);margin:10px 14px 6px;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#5cff7a,#13b83e);color:#003310;font:900 18px system-ui;letter-spacing:.04em;box-shadow:0 5px 0 #0a7a2f;cursor:pointer;animation:adPulse 1s ease-in-out infinite}
+#adCta.shake{animation:adShake .4s}
+@keyframes adShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#adMore{background:none;border:0;color:#3a1200;text-decoration:underline;font:600 12px system-ui;cursor:pointer;padding:6px 10px 12px;min-height:0}
+#ad .fine{font-size:9px;opacity:.7;margin:0 10px 8px}
+#ad .prog{height:4px;background:rgba(0,0,0,.25)}#ad .prog div{height:100%;width:0;background:#fff}
+@media (prefers-reduced-motion:reduce){#ad .sun,#ad .rays,#adCta{animation:none}}
+.linkbtn{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
 </style>
 </head>
 <body>
 <div id="flash"></div>
+<div id="mini" aria-hidden="true"><div><b id="miniMass">0</b> <span class="sub">M☉ · +<span id="miniMps">0</span>/s</span></div><button class="btn" id="miniFlare" tabindex="-1">Flare</button></div>
 <div class="wrap">
   <div id="dbg" class="sub" style="display:none;border:1px dashed var(--accent);color:var(--accent);border-radius:10px;padding:6px 10px;margin:4px 0 6px">DEBUG MODE: purchases are free and unlimited (Max buys 100). Progress is not saved.</div>
   <header>
@@ -80,20 +141,26 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
 
   <div class="grid">
     <div class="left">
-      <div class="card">
-        <div class="stats">
-          <div class="stat big"><div class="l">Mass (currency)</div><div class="v"><span id="mass">0</span> <small>M☉</small></div></div>
-          <div class="stat"><div class="l">Gain / sec</div><div class="v"><span id="mps">0</span> <small>M☉/s</small></div></div>
-          <div class="stat"><div class="l">Star size</div><div class="v"><span id="size">0</span> <small>M☉</small></div></div>
+      <div class="card scene-card" id="sceneCard">
+        <div class="scene" id="scene">
+          <canvas id="cv" width="760" height="760" tabindex="0" role="img" aria-label="The star. Tap an asteroid or nebula to fire a solar flare at it and pull it in faster."></canvas>
+          <div class="hud hud-tl"><div class="l">Mass</div><div class="v"><span id="mass">0</span><small>M☉</small></div><div class="g">+<span id="mps">0</span> M☉/s</div></div>
+          <div class="hud hud-tr"><div class="l">Star size</div><div class="v"><span id="size">0</span><small>M☉</small></div><div class="g" id="stage"></div></div>
+          <div class="hud hud-bl" title="Mass from asteroids and nebulae you flared at, over the last minute"><div class="l">Tap mass / min</div><div class="v"><span id="tpm">0</span><small>M☉</small></div></div>
+          <div class="hud hud-br" title="Most consecutive flares that hit a body, each within 2 seconds of the last"><div class="l">Best combo</div><div class="v"><span id="bestcombo">0</span><small>hits</small></div></div>
         </div>
-        <div class="row" style="justify-content:space-between;margin-bottom:2px">
-          <div id="stage" class="sub"></div>
-          <div class="sub" id="dustline"></div>
+        <div class="badges" id="dustline"></div>
+        <div class="scene-body">
+          <button class="btn primary" id="flareBtn">Fire solar flare <span id="cgain" style="display:block;opacity:.75;font-weight:500;font-size:12px"></span></button>
+          <details class="how" id="how" open>
+            <summary>How it works</summary>
+            <p>Asteroids and nebulae drift in on their own, and the bigger ones carry more mass. Tap one to fire a solar flare at it and hurry it along. Tap right on its centre to build a mass multiplier on it. The button flares a random one (no multiplier).</p>
+            <p>Leave nebulae alone and nearby ones drift together. Three or so merged condense into a planet that orbits for the rest of the run and pulls in mass for you (up to 3 per run).</p>
+            <p>After your first supernova, some asteroids spawn precious: big, glittering and worth ×6.</p>
+            <p>Now and then a comet streaks past. Tap it before it's gone for free reactors.</p>
+            <p>Mass you spend doesn't shrink the star: size is everything you've gathered this run.</p>
+          </details>
         </div>
-        <canvas id="cv" width="760" height="760" aria-label="The star. Tap an asteroid or nebula to fire a solar flare at it and pull it in faster."></canvas>
-        <button class="btn primary" id="flareBtn">Fire solar flare <span id="cgain" style="display:block;opacity:.75;font-weight:500;font-size:12px"></span></button>
-        <div class="sub" style="margin-top:8px">Asteroids and nebulae drift in on their own, and the bigger ones carry more mass. Tap one to fire a solar flare at it and hurry it along. Tap right on its centre to build a mass multiplier on it. The button flares a random one (no multiplier).</div>
-        <div class="sub" style="margin-top:4px">Mass you spend doesn't shrink the star: size is everything you've gathered this run.</div>
       </div>
     </div>
 
@@ -115,7 +182,6 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
       <div class="card sn" id="snCard" style="display:none">
         <h2><span>Core collapse</span></h2>
         <p id="snText"></p>
-        <div class="bar"><div id="snBar"></div></div>
         <div id="snOpts" style="display:grid;gap:8px;margin-top:10px"></div>
       </div>
 
@@ -127,7 +193,21 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="ad" role="dialog" aria-modal="true" aria-labelledby="adTitle"><div class="box">
+  <div class="top"><span><span class="tag">AD</span>Sponsored · Sol Industries™</span><button id="adX" disabled aria-label="Close ad">5</button></div>
+  <div class="rays"></div><div class="sun"></div>
+  <h3 id="adTitle">CONGRATULATIONS!!!</h3>
+  <div class="big">You reached 1 SOLAR MASS ☀️</div>
+  <div class="small">You are now exactly as massive as the Sun. Statistically, you are a very average star. We're so proud.</div>
+  <div class="stars"><b>★★★★★</b> 4.9 · 8 billion reviews</div>
+  <div class="quote">“Couldn't live without it. Literally.” — every plant on Earth</div>
+  <ul><li>Lights up 8 planets (9 if you count Pluto)</li><li>Free warmth for 10 billion years</li><li>No in-app purchases*</li></ul>
+  <button id="adCta">CLAIM MY SUNSHINE</button>
+  <button id="adMore">Watch another ad to double your mass?</button>
+  <div class="fine">*Hydrogen sold separately. Results may vary. Do not look directly at the ad. Sol Industries is not a real company, and this was not a real ad.</div>
+  <div class="prog"><div id="adProg"></div></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="modal"><div class="box"><h3 id="mTitle"></h3><p id="mText"></p>
   <div class="row" style="justify-content:flex-end"><button class="btn" id="mNo">Cancel</button><button class="btn primary" style="width:auto" id="mYes">Confirm</button></div></div></div>
 
@@ -141,8 +221,13 @@ const ELEMENTS = [
   {id:'O',  sym:'O',  name:'Oxygen',   proc:'Oxygen burning',        base:1500, rate:15, unlock:1000,   color:'#8fc7ff'},
   {id:'Si', sym:'Si', name:'Silicon',  proc:'Silicon burning',       base:15000, rate:150, unlock:3000,   color:'#c3a6ff'},
 ];
-const IRON_AT = 10000, COLLAPSE_AT = 20000, BH_AT = 50000, GROWTH = 1.27, IGNITE = 0.08, PASSIVE = 0.0005, START = 0.05;
+const IRON_AT = 10000, COLLAPSE_AT = 20000, BH_AT = 500000, GROWTH = 1.27, IGNITE = 0.08, PASSIVE = 0.0005, START = 0.05;
+const DUST_KNEE = 8, DUST_TOP = 2.5; // +25% per stardust up to the knee, then a slow climb toward +250% at most
 const DUST_GROWTH = 0.012, DUST_GROWTH_CAP = 0.3; // each stardust adds this much to reactor cost growth, up to the cap
+// The burn (from IRON_AT): fuel layers are consumed in ELEMENTS order, one every `step` seconds. A stability line starts at
+// `line0` M☉ and doubles every `double` seconds. Size at or above it fills a stability meter in `fill` seconds, and below it the
+// meter drains in `drain` seconds. While the meter is full the core is stable, which unlocks the black hole and the hypernova (HYPER_AT).
+const BURN = {step:180, line0:20000, double:150, fill:60, drain:30}, HYPER_AT = 5000000;
 // Drifting mass: asteroids ("rock") and nebulae ("cloud") spawn a medium distance out and fall toward the star.
 // Each body's mass is its kind's base (rock/cloud) times a random 0.4 to 1.6 (mean 1), and it is drawn bigger the more it carries.
 // A tap fires a solar flare at the one body it is aimed at and gives it a speed boost. Distances are canvas pixels, speeds px/s.
@@ -151,17 +236,17 @@ const SKY = {max:5, every:1.2, nebula:0.2, rock:0.6, cloud:2.4, lo:0.4, hi:1.6, 
 // (full at dead centre, falling to nothing at SKY.sharp px). The multiplier stacks on the body up to SKY.multCap.
 const MILESTONES = [10,25,50,100,150,200,300];
 const UPGRADES = [
-  {id:'u1', name:'Accretion disc',        desc:'Asteroids and nebulae carry 3× more mass.',            cost:0.3,  req:0.06, type:'click', mult:3},
-  {id:'u2', name:'Proton chain boost',    desc:'Hydrogen reactions produce 2×.',        cost:1.5, req:0.08, type:'el', target:'H',  mult:2},
-  {id:'u3', name:'Helium flash',          desc:'Helium reactions produce 2×.',          cost:40, req:1, type:'el', target:'He', mult:2},
-  {id:'u4', name:'Convective mixing',     desc:'All fusion produces 1.5×.',             cost:150, req:3,  type:'all', mult:1.5},
-  {id:'u5', name:'Carbon detonation',     desc:'Carbon reactions produce 2×.',          cost:400, req:10,  type:'el', target:'C',  mult:2},
-  {id:'u6', name:'Gravity well',          desc:'Asteroids and nebulae carry 5× more mass.',            cost:1500, req:30,    type:'click', mult:5},
-  {id:'u7', name:'Neutrino cooling',      desc:'Neon reactions produce 2×.',            cost:3000, req:100,    type:'el', target:'Ne', mult:2},
-  {id:'u8', name:'Shell burning',         desc:'All fusion produces 2×.',               cost:10000.0, req:300,    type:'all', mult:2},
-  {id:'u9', name:'Oxygen ignition',       desc:'Oxygen reactions produce 2×.',          cost:30000.0, req:1000,   type:'el', target:'O',  mult:2},
-  {id:'u10',name:'Silicon flash',         desc:'Silicon reactions produce 2×.',         cost:2e5, req:3000,   type:'el', target:'Si', mult:2},
-  {id:'u11',name:'Radiative zone',        desc:'All fusion produces 2×.',               cost:2e6, req:8000,   type:'all', mult:2},
+  {id:'u1', name:'Accretion disc',        desc:'Asteroids and nebulae carry 3× more mass.',            cost:0.23,  req:0.06, type:'click', mult:3, repeat:true, more:0.5, grow:20},
+  {id:'u2', name:'Proton chain boost',    desc:'Hydrogen reactions produce 2×.',        cost:0.7, req:0.08, type:'el', target:'H',  mult:2},
+  {id:'u3', name:'Helium flash',          desc:'Helium reactions produce 2×.',          cost:9.3, req:1, type:'el', target:'He', mult:2},
+  {id:'u4', name:'Convective mixing',     desc:'All fusion produces 1.5×.',             cost:30, req:3,  type:'all', mult:1.5},
+  {id:'u5', name:'Carbon detonation',     desc:'Carbon reactions produce 2×.',          cost:87, req:10,  type:'el', target:'C',  mult:2},
+  {id:'u6', name:'Gravity well',          desc:'Asteroids and nebulae carry 5× more mass.',            cost:300, req:30,    type:'click', mult:5, repeat:true, more:0.5, grow:20},
+  {id:'u7', name:'Neutrino cooling',      desc:'Neon reactions produce 2×.',            cost:800, req:100,    type:'el', target:'Ne', mult:2},
+  {id:'u8', name:'Shell burning',         desc:'All fusion produces 2×.',               cost:2700, req:300,    type:'all', mult:2},
+  {id:'u9', name:'Oxygen ignition',       desc:'Oxygen reactions produce 2×.',          cost:8600, req:1000,   type:'el', target:'O',  mult:2},
+  {id:'u10',name:'Silicon flash',         desc:'Silicon reactions produce 2×.',         cost:33000, req:3000,   type:'el', target:'Si', mult:2},
+  {id:'u11',name:'Radiative zone',        desc:'All fusion produces 2×.',               cost:130000, req:8000,   type:'all', mult:2},
 ];
 const STAGES = [
   {max:IGNITE, name:'Protostar',  col:[150,80,60]},
@@ -174,28 +259,70 @@ const STAGES = [
   {max:Infinity,name:'Core collapse imminent',col:[255,90,140]},
 ];
 function stageOf(size){ for(const s of STAGES) if(size<s.max) return s; return STAGES[STAGES.length-1]; }
-function fresh(){ return {mass:START,size:START,owned:{},upg:{},dust:0,pulsars:0,holes:0,runs:0,peak:0,t:Date.now()}; }
+function fresh(){ return {mass:START,size:START,owned:{},upg:{},dust:0,pulsars:0,holes:0,runs:0,peak:0,t:Date.now(),burn:0,bacc:0,stab:0,planets:[],novae:0,solAd:0}; }
 function milestoneMult(n){ let m=1; for(const k of MILESTONES) if(n>=k) m*=2; return m; }
-function dustMult(S){ return (1+0.25*S.dust)*Math.pow(2,S.holes||0); }
+// Stardust: +25% each up to DUST_KNEE stardust, then diminishing returns that approach a ceiling of DUST_TOP (so all fusion tops out near ×(1+DUST_TOP)).
+function dustBonus(d){ d=d||0; const k=DUST_KNEE*0.25; if(d<=DUST_KNEE) return 0.25*d; const room=DUST_TOP-k; return k+room*(1-Math.exp(-0.25*(d-DUST_KNEE)/room)); }
+function dustMult(S){ return (1+dustBonus(S.dust))*Math.pow(2,S.holes||0); }
 function dustGrowth(S){ return Math.min(DUST_GROWTH_CAP,DUST_GROWTH*(S.dust||0)); }
 function growth(S){ return Math.max(1.15,GROWTH-0.01*(S.pulsars||0))+dustGrowth(S); }
-function upMult(S,type,target){ let m=1; for(const u of UPGRADES) if(S.upg[u.id]&&u.type===type&&(type!=='el'||u.target===target)) m*=u.mult; return m; }
-function elRate(S,e){ const n=S.owned[e.id]||0; if(!n||S.size<IGNITE) return 0; return n*e.rate*milestoneMult(n)*upMult(S,'el',e.id)*upMult(S,'all')*dustMult(S); }
+// S.upg[id] is how many times an upgrade was bought: 1 for the one-time ones (old saves stored 1 too), more for `repeat` ones.
+// A repeat upgrade gives `mult` the first time, and each purchase after that adds `more` of that again (additive, so it cannot run away); its cost grows ×`grow` per purchase.
+function upMult(S,type,target){ let m=1; for(const u of UPGRADES) if(S.upg[u.id]&&u.type===type&&(type!=='el'||u.target===target)) m*=u.repeat?u.mult*(1+u.more*(S.upg[u.id]-1)):u.mult; return m; }
+function upCost(S,u){ return u.cost*Math.pow(u.grow||1,u.repeat?(S.upg[u.id]||0):0); }
+// During the burn only accretion upgrades (type 'click') can be bought: there is no new fusion to boost.
+function upOpen(S,u){ return (u.repeat||!S.upg[u.id])&&(u.type==='click'||!burnOn(S)); }
+function elRate(S,e){ const n=S.owned[e.id]||0; if(!n||S.size<IGNITE||spent(S,e)) return 0; return n*e.rate*milestoneMult(n)*upMult(S,'el',e.id)*upMult(S,'all')*dustMult(S); }
 function mps(S){ let t=0; for(const e of ELEMENTS) t+=elRate(S,e); return t; }
-function perSec(S){ return mps(S)+PASSIVE; }
+function perSec(S){ return mps(S)+PASSIVE+planetIncome(S); }
 function clickGain(S){ return (0.002+0.05*mps(S))*upMult(S,'click')*(1+0.5*(S.pulsars||0)); }
 function unitCost(e,n,g=GROWTH){ return e.base*Math.pow(g,n); }
 function bulkCost(e,n,k,g=GROWTH){ return e.base*Math.pow(g,n)*(Math.pow(g,k)-1)/(g-1); }
 function maxAfford(e,n,mass,g=GROWTH){ const c=unitCost(e,n,g); if(mass<c) return 0; return Math.floor(Math.log(1+mass*(g-1)/c)/Math.log(g)); }
 function dustGain(S){ return S.size>=COLLAPSE_AT?Math.floor(S.size/10000):0; }
+/* planets: nebulae left alone drift toward each other and merge; a clump of PLANET.need mass units condenses into a planet.
+   Planets (S.planets, saved, reset on collapse) orbit for the rest of the run and pull in PLANET.rate × their units × clickGain
+   of mass per second, so they grow with the accretion upgrades. At most PLANET.max per run. */
+const PLANET = {range:140, pull:9, need:6, max:3, rate:0.03};
+function planetIncome(S){ let u=0; for(const p of S.planets||[]) u+=p.u; return u*PLANET.rate*clickGain(S); }
 function advance(S,dt){ const g=perSec(S)*dt; S.mass+=g; S.size+=g; if(S.size>S.peak) S.peak=S.size; return g; }
 function addMass(S,g){ S.mass+=g; S.size+=g; if(S.size>S.peak) S.peak=S.size; }
-/* drifting mass. The sky is transient (never saved): {list:[{a,d,d0,kind,m,mult,boost,ph}], t} in polar coords around the star. */
+/* the burn. S.burn is seconds spent burning (only advances while the game is open), S.stab the stability meter (0 to 1)
+   and S.bacc a fractional drain carry. The core is stable only while the meter is full, so the star has to keep pace with the line. */
+function burnOn(S){ return S.size>=IRON_AT; }
+function burnEnd(){ return ELEMENTS.length*BURN.step; }
+function burnLayer(S){ return Math.max(0,Math.floor((S.burn||0)/BURN.step)); } // index of the layer burning now; ELEMENTS.length once all are spent
+function burnDone(S){ return burnOn(S)&&(S.burn||0)>=burnEnd(); }
+function stable(S){ return (S.stab||0)>=1; }
+function burnLine(S){ return BURN.line0*Math.pow(2,(S.burn||0)/BURN.double); }
+function spent(S,e){ return burnOn(S)&&ELEMENTS.indexOf(e)<burnLayer(S); }
+// Once the core is iron nothing new can ignite: reactors can't be built during the burn (comets still bring free ones).
+function canBuild(S){ return !burnOn(S); }
+function novaDust(S){ return Math.max(dustGain(S),burnDone(S)?Math.floor(S.size/10000):0); } // a failed core always gives at least 1
+// Advance the burn by dt. The burning layer's reactors drain away so that none are left when its window ends. Returns true on
+// the tick the last layer is spent.
+function burnStep(S,dt){
+  if(!burnOn(S)||(S.burn||0)>=burnEnd()) return false;
+  S.burn=Math.min(burnEnd(),(S.burn||0)+dt);
+  const k=burnLayer(S);
+  for(let j=0;j<Math.min(k,ELEMENTS.length);j++) S.owned[ELEMENTS[j].id]=0;
+  if(k<ELEMENTS.length){
+    const id=ELEMENTS[k].id, n=S.owned[id]||0, frac=dt/((k+1)*BURN.step-S.burn+dt);
+    S.bacc=(S.bacc||0)+n*frac; const w=Math.floor(S.bacc); S.bacc-=w; S.owned[id]=Math.max(0,n-w);
+  }
+  if(S.size>=burnLine(S)) S.stab=Math.min(1,(S.stab||0)+dt/BURN.fill); else S.stab=Math.max(0,(S.stab||0)-dt/BURN.drain);
+  return S.burn>=burnEnd();
+}
+/* drifting mass. The sky is transient (never saved): {list:[{a,d,d0,kind,m,mult,taps,boost,ph}], t} in polar coords around the star. */
 function starRadius(S){ return 26+104*(1-Math.exp(-Math.log10(Math.max(S.size,START)/START)/3.4)); }
 function skyDist(S){ return Math.min(176,Math.max(140,starRadius(S)+80)); }
 function newSky(){ return {list:[],t:0}; }
-function bodyMass(S,b){ return clickGain(S)*b.m*(b.mult||1); }
-function bodyR(b){ return SKY.size[b.kind]*Math.sqrt(b.m); } // drawn radius: area grows with mass
+/* precious asteroids: once a star has gone supernova (S.novae), each asteroid may spawn precious: drawn large and worth GEM.value
+   times a normal one. The chance starts at GEM.chance and grows by GEM.per for each supernova, up to GEM.max. */
+const GEM = {chance:0.02, per:0.004, max:0.04, value:6, size:28};
+function gemChance(S){ return S.novae>0?Math.min(GEM.max,GEM.chance+GEM.per*(S.novae-1)):0; }
+function bodyMass(S,b){ return clickGain(S)*b.m*(b.mult||1)*(b.gem?GEM.value:1); }
+function bodyR(b){ return (b.gem?GEM.size:SKY.size[b.kind])*Math.sqrt(b.m); } // drawn radius: area grows with mass
 // Advance the sky by dt. Spawns bodies, drifts them in, and returns the ones that reached the star.
 function stepSky(S,sky,dt,rnd){
   const R=starRadius(S), hit=[];
@@ -203,12 +330,35 @@ function stepSky(S,sky,dt,rnd){
   if(sky.t>=SKY.every&&sky.list.length<SKY.max){
     sky.t=0; const d0=skyDist(S);
     const a=rnd()*Math.PI*2, kind=rnd()<SKY.nebula?'cloud':'rock', m=(kind==='cloud'?SKY.cloud:SKY.rock)*(SKY.lo+(SKY.hi-SKY.lo)*rnd());
-    sky.list.push({a,d:d0,d0,kind,m,mult:1,boost:0,ph:rnd()*6.28});
+    const gem=kind==='rock'&&gemChance(S)>0&&rnd()<gemChance(S)?1:0;
+    sky.list.push({a,d:d0,d0,kind,m,mult:1,taps:0,boost:0,ph:rnd()*6.28,gem});
+    if(gem) (sky.gems||(sky.gems=[])).push(sky.list[sky.list.length-1]);
   }
   for(let i=sky.list.length-1;i>=0;i--){
     const b=sky.list[i], f=Math.max(0,Math.min(1,1-(b.d-R)/Math.max(1,b.d0-R)));
     b.d-=(SKY.pull*(1+SKY.gravity*f)+b.boost)*dt; b.boost*=Math.exp(-SKY.boostDecay*dt);
     if(b.d<=R){ hit.push(b); sky.list.splice(i,1); }
+  }
+  // nebulae attract each other (unless a flare is hurrying them) and merge on contact; a big enough clump becomes a planet
+  const cl=sky.list.filter(b=>b.kind==='cloud');
+  for(let i=0;i<cl.length;i++) for(let j=i+1;j<cl.length;j++){
+    const A=cl[i], B=cl[j]; if(A.gone||B.gone) continue;
+    const ax=Math.cos(A.a)*A.d, ay=Math.sin(A.a)*A.d, bx=Math.cos(B.a)*B.d, by=Math.sin(B.a)*B.d, dist=Math.hypot(bx-ax,by-ay);
+    if(dist>PLANET.range) continue;
+    if(dist<(bodyR(A)+bodyR(B))*.6){ // merge B into A at their mass-weighted centre
+      const mx=(ax*A.m+bx*B.m)/(A.m+B.m), my=(ay*A.m+by*B.m)/(A.m+B.m);
+      A.a=Math.atan2(my,mx); A.d=Math.hypot(mx,my); A.d0=Math.max(A.d0,B.d0); A.m+=B.m; A.mult=Math.max(A.mult||1,B.mult||1); A.taps=(A.taps||0)+(B.taps||0);
+      B.gone=1; sky.list.splice(sky.list.indexOf(B),1);
+      if(A.m>=PLANET.need&&(S.planets||(S.planets=[])).length<PLANET.max){
+        A.gone=1; sky.list.splice(sky.list.indexOf(A),1);
+        const pl={u:+A.m.toFixed(2),a:A.a,w:(.12+.1*rnd())*(rnd()<.5?-1:1),hue:Math.floor(rnd()*360),ring:rnd()<.3?1:0};
+        S.planets.push(pl); (sky.formed||(sky.formed=[])).push({pl,x:mx,y:my});
+      }
+      continue;
+    }
+    const pull=PLANET.pull*dt;
+    if(A.boost<5){ const k=pull/dist; const nx=ax+(bx-ax)*k, ny=ay+(by-ay)*k; A.a=Math.atan2(ny,nx); A.d=Math.max(R+2,Math.hypot(nx,ny)); }
+    if(B.boost<5){ const k=pull/dist; const nx=bx+(ax-bx)*k, ny=by+(ay-by)*k; B.a=Math.atan2(ny,nx); B.d=Math.max(R+2,Math.hypot(nx,ny)); }
   }
   return hit;
 }
@@ -229,7 +379,7 @@ function pickTarget(S,sky,dx,dy){
 // b's centre the tap landed and raises b's mass multiplier. Returns the flare for drawing.
 function hurry(S,b,a,prec){
   if(!b) return {a,len:36,hit:null,prec:0};
-  b.boost=Math.min(SKY.boostCap,b.boost+SKY.boost);
+  b.boost=Math.min(SKY.boostCap,b.boost+SKY.boost); b.taps=(b.taps||0)+1;
   prec=prec||0; if(prec>0) b.mult=Math.min(SKY.multCap,(b.mult||1)+SKY.precise*prec);
   return {a:b.a,len:Math.max(10,b.d-starRadius(S)-bodyR(b)*.4),hit:b,prec};
 }
@@ -240,6 +390,17 @@ function tapSky(S,sky,dx,dy){
   const prec=Math.hypot(dx,dy)<starRadius(S)?0:Math.max(0,1-Math.hypot(Math.cos(b.a)*b.d-dx,Math.sin(b.a)*b.d-dy)/SKY.sharp);
   return hurry(S,b,a,prec);
 }
+/* comets: rare visitors that streak past the star. Catch one (tap it) for free reactors.
+   The prize is worth COMET.secs seconds of fusion income: as many reactors as that budget would buy, from the newest open,
+   unspent tier it can buy at least one of (so a comet never hands out a tier you could not afford yet). */
+const COMET = {every:180, spread:70, life:8, hit:30, secs:60};
+function nextComet(rnd){ return COMET.every-COMET.spread+rnd()*2*COMET.spread; }
+function cometPrize(S){
+  const g=growth(S), budget=Math.max(COMET.secs*mps(S),0.15), open=ELEMENTS.filter(e=>S.size>=e.unlock&&!spent(S,e));
+  for(let i=open.length-1;i>=0;i--){ const e=open[i], k=maxAfford(e,S.owned[e.id]||0,budget,g); if(k>0) return {e,k}; }
+  return open.length?{e:open[0],k:1}:null;
+}
+function grantComet(S,p){ S.owned[p.e.id]=(S.owned[p.e.id]||0)+p.k; }
 /*CORE_END*/
 
 /* ---------- formatting ---------- */
@@ -265,6 +426,7 @@ let S=fresh(), buyAmt=1, offlineMsg='';
 try{
   const raw=localStorage.getItem(KEY);
   if(raw){ const d=JSON.parse(raw); S=Object.assign(fresh(),d); S.owned=d.owned||{}; S.upg=d.upg||{};
+    if(d.novae==null) S.novae=S.dust>0?Math.max(1,(S.runs||0)-(S.holes||0)-(S.pulsars||0)):0; // older saves: estimate past supernovae
     const away=Math.min((Date.now()-(d.t||Date.now()))/1000, 8*3600);
     if(away>20){ const g=advance(S,away); if(g>0) offlineMsg='While you were away: +'+fmt(g)+' M☉'; } }
 }catch(e){}
@@ -291,6 +453,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('sh
 
 /* ---------- actions ---------- */
 function buyEl(e){
+  if(spent(S,e)||!canBuild(S)) return; // its fuel is gone, or the core is iron
   const n=S.owned[e.id]||0;
   const k=buyAmt==='max'?(DEBUG?DEBUG_MAX:maxAfford(e,n,S.mass,growth(S))):buyAmt;
   if(!k) return;
@@ -298,9 +461,17 @@ function buyEl(e){
   S.owned[e.id]=n+k; update(true);
 }
 function buyUp(id){
-  const u=UPGRADES.find(x=>x.id===id); if(!u||S.upg[id]||(!DEBUG&&S.mass<u.cost)) return;
-  if(!DEBUG) S.mass-=u.cost;
-  S.upg[id]=1; update(true);
+  const u=UPGRADES.find(x=>x.id===id); if(!u||!upOpen(S,u)||(!DEBUG&&S.mass<upCost(S,u))) return;
+  if(!DEBUG) S.mass-=upCost(S,u);
+  S.upg[id]=(S.upg[id]||0)+1; update(true);
+}
+// Tap stats (never saved). tapLog holds the mass of landed bodies you had flared at, for the rolling "tap mass / min".
+// The combo counts consecutive flares that hit a body, each within COMBO_WINDOW seconds of the last. A fizzle or a pause ends it.
+const tapLog=[], combo={n:0,best:0,t:0}, COMBO_WINDOW=2, TAPLOG_SPAN=60, T0=performance.now()/1000;
+function tapMassPerMin(now){
+  while(tapLog.length&&now-tapLog[0].t>TAPLOG_SPAN) tapLog.shift();
+  let sum=0; for(const e of tapLog) sum+=e.g;
+  return sum/Math.max(10,Math.min(TAPLOG_SPAN,now-T0))*60; // short sessions are averaged over at least 10 s
 }
 // A tap (canvas coords) fires a solar flare at the body it is aimed at. The button (no coords) picks a body at random.
 // Only the targeted body is hurried. With nothing to aim at, the flare fizzles.
@@ -308,6 +479,9 @@ function flare(x,y){
   let f;
   if(x==null){ const n=sky.list.length; f=hurry(S,n?sky.list[Math.floor(Math.random()*n)]:null,Math.random()*6.283); }
   else f=tapSky(S,sky,x-W/2,y-W/2);
+  const tn=performance.now()/1000;
+  if(f.hit){ combo.n=(tn-combo.t<=COMBO_WINDOW?combo.n:0)+1; combo.t=tn; if(combo.n>combo.best) combo.best=combo.n; }
+  else combo.n=0;
   flares.push({a:f.a,len:f.len,life:1,bend:Math.random()<.5?-1:1,fizzle:!f.hit});
   if(flares.length>14) flares.shift();
   if(f.prec>.02){ // a precise tap: show the body's new multiplier where it was hit
@@ -317,11 +491,13 @@ function flare(x,y){
 // A drifting body reached the star: bank its mass.
 function land(b){
   const g=bodyMass(S,b); addMass(S,g);
+  if(b.taps>0) tapLog.push({t:performance.now()/1000,g});
   const R=radius(), ca=Math.cos(b.a), sa=Math.sin(b.a), x=W/2+ca*R, y=W/2+sa*R;
   texts.push({x:x+ca*8,y:y+sa*8,t:'+'+fmt(g)+(b.mult>1.02?' ×'+b.mult.toFixed(2):''),life:1});
+  if(b.gem){ texts.push({x:x+ca*8,y:y+sa*8-16,t:'💎 Precious!',col:'#ffe27a',life:1.3}); for(let i=0;i<24;i++){ const s2=40+Math.random()*90, sp=(Math.random()-.5)*2.4; sparks.push({x,y,vx:Math.cos(b.a+sp)*s2,vy:Math.sin(b.a+sp)*s2,life:1}); } }
   for(let i=0;i<(b.kind==='cloud'?10:5);i++){ const s=30+Math.random()*60, sp=(Math.random()-.5)*1.6; sparks.push({x,y,vx:Math.cos(b.a+sp)*s,vy:Math.sin(b.a+sp)*s,life:1}); }
 }
-function clearSky(){ sky.list.length=0; sky.t=0; flares.length=0; sparks.length=0; }
+function clearSky(){ sky.list.length=0; sky.t=0; if(typeof comet!=='undefined'){ comet.cur=null; } if(sky.formed) sky.formed.length=0; flares.length=0; sparks.length=0; tapLog.length=0; combo.n=0; }
 document.getElementById('flareBtn').addEventListener('click',()=>flare());
 $('#amt').addEventListener('click',ev=>{
   const b=ev.target.closest('button'); if(!b) return;
@@ -337,39 +513,65 @@ function askModal(title,text,yes,cb){
   $('#mNo').onclick=()=>$('#modal').classList.remove('show');
 }
 const REMNANTS=[
-  {id:'nova',name:'Supernova',need:COLLAPSE_AT,desc:S=>`Gain ${dustGain(S)} stardust: +25% to all fusion each, but each one makes every new reactor cost a little more (+${DUST_GROWTH} cost growth). Best for fast, steady restarts.`,
-   ask:S=>`Your star explodes and you gain ${dustGain(S)} stardust (+${dustGain(S)*25}% to all fusion, permanently). Reactors will grow ${(dustGain(S)*DUST_GROWTH).toFixed(3)} more expensive per unit.`},
+  {id:'nova',name:'Supernova',need:COLLAPSE_AT,desc:S=>`Gain ${novaDust(S)} stardust: +25% to all fusion each (less each once you hold more than ${DUST_KNEE}, topping out at +${DUST_TOP*100}%), but each one makes every new reactor cost a little more (+${DUST_GROWTH} cost growth). Best for fast, steady restarts.`,
+   ask:S=>`Your star explodes and you gain ${novaDust(S)} stardust (${Math.round((dustBonus(S.dust+novaDust(S))-dustBonus(S.dust))*100)}% more fusion, permanently). Reactors will grow ${(novaDust(S)*DUST_GROWTH).toFixed(3)} more expensive per unit.`},
   {id:'ns',name:'Neutron star',need:COLLAPSE_AT,desc:S=>`Gain 1 pulsar: reactors grow cheaper (−0.01 cost growth, to a minimum of 1.15) and asteroids and nebulae carry +50% more mass.`,
    ask:S=>`The core collapses into a neutron star. You gain 1 pulsar: cheaper reactors and +50% mass from asteroids and nebulae, permanently. No stardust.`},
-  {id:'bh',name:'Black hole',need:BH_AT,desc:S=>`Gain 1 singularity: ×2 to all fusion, permanently (stacks multiplicatively). Needs a ${fmt(BH_AT)} M☉ star.`,
+  {id:'bh',name:'Black hole',need:BH_AT,stable:true,desc:S=>`Gain 1 singularity: ×2 to all fusion, permanently (stacks multiplicatively). Needs a ${fmt(BH_AT)} M☉ star and a stable core.`,
    ask:S=>`The core collapses past the event horizon. You gain 1 singularity: all fusion ×2, permanently. No stardust.`},
+  {id:'hyper',name:'Hypernova',need:HYPER_AT,stable:true,desc:S=>`Gain 1 singularity (all fusion ×2) and 1 pulsar (cheaper reactors, +50% asteroid and nebula mass), permanently. Needs a ${fmt(HYPER_AT)} M☉ star and a stable core.`,
+   ask:S=>`The star dies in a hypernova and leaves a black hole and a pulsar. You gain 1 singularity (all fusion ×2) and 1 pulsar, permanently. No stardust.`},
 ];
+// A remnant is open when the star is big enough and, for the bigger events, the core is stable. Once the fuel is spent a
+// supernova is always open, whatever the size, so a failed core can never leave you stuck.
+const remnantOk=(S,r)=>(r.id==='nova'&&burnDone(S))||(S.size>=r.need&&(!r.stable||stable(S)));
 const optBtns={};
 REMNANTS.forEach(r=>{ const b=document.createElement('button'); b.className='btn up'; b.addEventListener('click',()=>collapse(r.id)); $('#snOpts').appendChild(b); optBtns[r.id]=b; });
+let lastLayer=burnOn(S)?burnLayer(S):-1, wasStable=stable(S);
+function doCollapse(id,forced){
+  const f=$('#flash'); f.style.background=id==='bh'?'#000':id==='ns'?'#bfe9ff':id==='hyper'?'#fff2c8':'#fff';
+  f.style.transition='none'; f.style.opacity=1; void f.offsetWidth; f.style.transition='opacity 1.4s ease-out'; f.style.opacity=0;
+  const keep={dust:S.dust,pulsars:S.pulsars||0,holes:S.holes||0,novae:S.novae||0,solAd:S.solAd||0,runs:S.runs+1,peak:Math.max(S.peak,S.size)};
+  compBorn={id,t:performance.now()/1000}; // the new remnant spirals out to its orbit around the next star
+  if(id==='nova'){ keep.dust+=novaDust(S); keep.novae++; } else if(id==='ns') keep.pulsars++; else if(id==='bh') keep.holes++; else { keep.holes++; keep.pulsars++; }
+  windBurst(); // the blast wave rides out on the wind
+  S=Object.assign(fresh(),keep); lastKey=''; lastUpKey=''; particles.length=0; clearSky(); lastLayer=-1; wasStable=false; save();
+  toast(forced?'The fuel is spent. The unstable core collapses in a supernova.':id==='nova'?'Supernova! Stardust gained.':id==='ns'?'A pulsar is born.':id==='bh'?'A black hole forms.':'Hypernova! A singularity and a pulsar are born.');
+}
 function collapse(id){
-  const r=REMNANTS.find(x=>x.id===id); if(!r||S.size<r.need) return;
+  const r=REMNANTS.find(x=>x.id===id); if(!r||!remnantOk(S,r)) return;
   askModal(r.name+'?',r.ask(S)+' You restart as a new protostar.','Collapse',()=>{
-    const f=$('#flash'); f.style.background=id==='bh'?'#000':id==='ns'?'#bfe9ff':'#fff';
-    f.style.transition='none'; f.style.opacity=1; void f.offsetWidth; f.style.transition='opacity 1.4s ease-out'; f.style.opacity=0;
-    const keep={dust:S.dust,pulsars:S.pulsars||0,holes:S.holes||0,runs:S.runs+1,peak:Math.max(S.peak,S.size)};
-    if(id==='nova') keep.dust+=dustGain(S); else if(id==='ns') keep.pulsars++; else keep.holes++;
-    S=Object.assign(fresh(),keep); lastKey=''; lastUpKey=''; particles.length=0; clearSky(); save();
-    toast(id==='nova'?'Supernova! Stardust gained.':id==='ns'?'A pulsar is born.':'A black hole forms.');
+    if(!remnantOk(S,r)){ toast('The core is no longer stable enough for that.'); return; } // it can change while the dialog is open
+    doCollapse(id,false);
   });
 }
+// Burn messages. The burn only advances while the game is open, so nothing here fires from time spent away.
+function burnNotes(){
+  if(!burnOn(S)){ lastLayer=-1; wasStable=false; return; }
+  const k=burnLayer(S);
+  if(k!==lastLayer){ if(lastLayer===-1) toast('The core turns to iron. The fuel will burn out, '+ELEMENTS[0].name.toLowerCase()+' first.'); else if(k<ELEMENTS.length) toast(ELEMENTS[k].name+' is burning out.'); lastLayer=k; }
+  const st=stable(S); if(st!==wasStable){ wasStable=st; toast(st?'The core is stable. The bigger events are within reach.':'The core is losing stability.'); }
+}
 $('#reset').addEventListener('click',()=>askModal('Reset everything?','This wipes your star, upgrades and stardust.','Reset',()=>{
-  S=fresh(); lastKey=''; lastUpKey=''; clearSky(); save(); toast('Fresh gas cloud.');
+  S=fresh(); lastKey=''; lastUpKey=''; clearSky(); lastLayer=-1; wasStable=false; save(); toast('Fresh gas cloud.');
 }));
 
 /* ---------- UI update ---------- */
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let lastKey='', lastUpKey='', announced={};
 function update(force){
+  if(!S.solAd&&S.size>=1&&!$('#modal').classList.contains('show')) showSolAd();
   const rate=perSec(S);
   $('#mass').textContent=fmt(S.mass); $('#size').textContent=fmt(S.size); $('#mps').textContent=fmt(rate);
   const st=stageOf(S.size);
-  $('#stage').textContent=S.size<IGNITE?`${st.name} — reach ${IGNITE} M☉ to ignite hydrogen`:st.name;
-  $('#dustline').textContent=[S.dust?`✦ ${S.dust} stardust`:'',S.pulsars?`${S.pulsars} pulsar${S.pulsars>1?'s':''}`:'',S.holes?`${S.holes} singularit${S.holes>1?'ies':'y'}`:''].filter(Boolean).join(' · ');
+  $('#stage').textContent=st.name;
+  $('#miniMass').textContent=fmt(S.mass); $('#miniMps').textContent=fmt(rate);
+  const np=(S.planets||[]).length;
+  const sysn=systemName();
+  const bg=[sysn?`✷ ${sysn}`:'',np?`🪐 ${np} planet${np>1?'s':''} · +${fmt(planetIncome(S))}/s`:'',S.dust?`✦ ${S.dust} stardust`:'',S.pulsars?`${S.pulsars} pulsar${S.pulsars>1?'s':''}`:'',S.holes?`${S.holes} singularit${S.holes>1?'ies':'y'}`:''].filter(Boolean);
+  const bgKey=bg.join('|'); if($('#dustline').dataset.k!==bgKey){ $('#dustline').dataset.k=bgKey; $('#dustline').innerHTML=bg.map(x=>`<span class="badge">${x}</span>`).join(''); }
   $('#cgain').textContent='typical asteroid +'+fmt(bodyMass(S,{m:SKY.rock}))+' · nebula +'+fmt(bodyMass(S,{m:SKY.cloud}))+' M☉';
+  $('#tpm').textContent=fmt(tapMassPerMin(performance.now()/1000)); $('#bestcombo').textContent=combo.best;
   $('#growline').textContent='Each extra reactor costs ×'+growth(S).toFixed(3)+' the last'+(S.dust?` (stardust adds +${dustGrowth(S).toFixed(3)})`:'')+'.';
   // elements
   let nextShown=false;
@@ -378,36 +580,44 @@ function update(force){
     if(open && !announced[e.id]){ announced[e.id]=1; if(S.size>START+0.001 && !force) toast(e.name+' fusion unlocked!'); if(e.id==='H'&&!force) toast('Ignition! Hydrogen fusion begins.'); }
     const hidden=!open && nextShown; c.root.style.display=hidden?'none':'';
     if(!open && !nextShown) nextShown=true;
-    c.root.classList.toggle('locked',!open);
+    c.root.classList.toggle('locked',!open); if(!open) c.root.classList.remove('can');
     if(!open){ c.nm.textContent='???'; c.pr.textContent='Unlocks at '+fmt(e.unlock)+' M☉'; c.ct.textContent=''; c.sym.style.filter='grayscale(1) brightness(.5)'; c.btn.textContent='Locked'; c.btn.disabled=true; continue; }
     c.nm.textContent=e.name; c.pr.textContent=e.proc; c.sym.style.filter='';
+    const dead=spent(S,e), burning=burnOn(S)&&!burnDone(S)&&ELEMENTS.indexOf(e)===burnLayer(S);
+    c.root.classList.toggle('burnt',dead); c.root.classList.toggle('burning',burning);
+    if(dead){ c.root.classList.remove('can'); c.pr.textContent='Fuel exhausted'; c.ct.textContent=''; c.btn.textContent='Spent'; c.btn.disabled=true; continue; }
+    if(burning) c.pr.textContent='Burning out… '+Math.ceil((burnLayer(S)+1)*BURN.step-S.burn)+' s left';
+    if(!canBuild(S)){ const n0=S.owned[e.id]||0; c.ct.innerHTML=`<b>${n0}</b> owned · no new reactors: the core is iron`; c.btn.innerHTML='Locked<small>iron core</small>'; c.btn.disabled=true; c.root.classList.remove('can'); continue; }
     const per=e.rate*milestoneMult(n)*upMult(S,'el',e.id)*upMult(S,'all')*dustMult(S);
     const nextMs=MILESTONES.find(m=>m>n);
     c.ct.innerHTML=`<b>${n}</b> owned · ${fmt(per)}/s each`+(nextMs?` · ×2 at ${nextMs}`:'');
     const k=buyAmt==='max'?(DEBUG?DEBUG_MAX:Math.max(maxAfford(e,n,S.mass,growth(S)),1)):buyAmt;
     const cost=bulkCost(e,n,k,growth(S));
-    c.btn.innerHTML=`Fuse${k>1?' ×'+k:''}<small>${DEBUG?'free (debug)':fmt(cost)+' M☉'}</small>`;
-    c.btn.disabled=!DEBUG&&S.mass<cost;
+    c.btn.innerHTML=`Fuse${k>1?' ×'+k:''}<small>${DEBUG?'free (debug)':fmt(cost)+' M☉'}</small><small class="gain">+${fmt(per*k)}/s</small>`;
+    c.btn.disabled=!DEBUG&&S.mass<cost; c.root.classList.toggle('can',!c.btn.disabled);
   }
   ironCard.style.display=S.size>=IRON_AT?'':'none';
-  ironCard.querySelector('.ct').textContent=S.size>=COLLAPSE_AT?'The core has failed.':'Core growing… '+fmt(S.size)+' / '+COLLAPSE_AT+' M☉';
+  ironCard.querySelector('.ct').textContent=burnDone(S)?'The fuel is spent.':'Fuel burning out (see the star)';
   // upgrades
-  const vis=UPGRADES.filter(u=>!S.upg[u.id]&&S.size>=u.req).slice(0,6);
-  const key=vis.map(u=>u.id).join(',');
+  // repeatable upgrades stay on offer (with a level); one-time ones show up to six at a time
+  const vis=[...UPGRADES.filter(u=>u.repeat&&S.size>=u.req),...UPGRADES.filter(u=>!u.repeat&&upOpen(S,u)&&S.size>=u.req).slice(0,6)];
+  const lv=(u,n)=>n?u.mult*(1+u.more*(n-1)):1; // a repeat upgrade's multiplier at level n
+  const key=vis.map(u=>u.id+':'+(S.upg[u.id]||0)).join(',');
   if(key!==lastUpKey||force){
-    lastUpKey=key; $('#upgs').innerHTML=vis.map(u=>`<button class="btn up" data-id="${u.id}"><b>${u.name}</b><span>${u.desc}</span><i>${DEBUG?'free (debug)':fmt(u.cost)+' M☉'}</i></button>`).join('');
+    lastUpKey=key; $('#upgs').innerHTML=vis.map(u=>{ const n=S.upg[u.id]||0; return `<button class="btn up" data-id="${u.id}"><b>${u.name}${u.repeat&&n?' · level '+n:''}</b><span>${u.desc}${u.repeat&&n?` Now ×${+lv(u,n).toFixed(2)}, next ×${+lv(u,n+1).toFixed(2)}.`:u.repeat?' Can be bought again.':''}</span><i>${DEBUG?'free (debug)':fmt(upCost(S,u))+' M☉'}</i></button>`; }).join('');
   }
-  $('#upgs').querySelectorAll('button').forEach(b=>{ const u=UPGRADES.find(x=>x.id===b.dataset.id); b.disabled=!DEBUG&&S.mass<u.cost; });
+  $('#upgs').querySelectorAll('button').forEach(b=>{ const u=UPGRADES.find(x=>x.id===b.dataset.id); b.disabled=!DEBUG&&S.mass<upCost(S,u); b.classList.toggle('can',!b.disabled); });
   const bought=Object.keys(S.upg).length;
   $('#upcount').textContent=bought+' / '+UPGRADES.length;
-  $('#upempty').textContent=vis.length?'':(bought===UPGRADES.length?'All upgrades purchased.':'Grow the star to discover more upgrades.');
-  // supernova
+  $('#upempty').textContent=burnOn(S)?'The core is iron: fusion upgrades are closed. Accretion upgrades still work.':vis.length?'':'Grow the star to discover more upgrades.';
+  // core collapse and the burn
   const showSn=S.size>=IRON_AT; $('#snCard').style.display=showSn?'':'none';
   if(showSn){
-    $('#snBar').style.width=Math.min(100,S.size/COLLAPSE_AT*100)+'%';
-    $('#snText').textContent=S.size>=COLLAPSE_AT?'The iron core has failed. Choose what remains, or keep growing: a bigger star can become a black hole.':`Iron fusion absorbs energy instead of releasing it. At ${fmt(COLLAPSE_AT)} M☉ the core will fail.`;
-    for(const r of REMNANTS){ const b=optBtns[r.id], ok=S.size>=r.need;
-      const h=`<b>${r.name}</b><span>${r.desc(S)}</span><i>${ok?'Available':'Needs '+fmt(r.need)+' M☉'}</i>`;
+    const done=burnDone(S), k=burnLayer(S), line=burnLine(S), above=S.size>=line, st=stable(S);
+    $('#snText').textContent=done?(st?'The fuel is spent and the core is stable. Choose what remains: the bigger events are open if your star is big enough.':'The fuel is spent and the core has failed. Choose what remains.')
+      :`The star is burning through its fuel, ${ELEMENTS[k].name.toLowerCase()} now (watch the fuel and stability rings inside the star). You can collapse once it reaches ${fmt(COLLAPSE_AT)} M☉. Keep the star above the stability line, ${fmt(line)} M☉ and rising, to keep a black hole (${fmt(BH_AT)} M☉) or a hypernova (${fmt(HYPER_AT)} M☉) possible. If the fuel runs out while the core is unstable, it collapses into a supernova by itself.`;
+    for(const r of REMNANTS){ const b=optBtns[r.id], ok=remnantOk(S,r);
+      const h=`<b>${r.name}</b><span>${r.desc(S)}</span><i>${ok?'Available':S.size<r.need?'Needs '+fmt(r.need)+' M☉':'Needs a stable core'}</i>`;
       if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; } b.disabled=!ok; }
   }
   $('#runinfo').textContent=`Star #${S.runs+1} · biggest star: ${fmt(Math.max(S.peak,S.size))} M☉`;
@@ -425,13 +635,136 @@ function spawnParticle(burst){
   particles.push({a,d,v:60+Math.random()*60,w:(Math.random()-.5)*0.8,c:burst?'#ffd9a0':'#9fb2ff'});
 }
 cv.addEventListener('pointerdown',ev=>{
-  const r=cv.getBoundingClientRect(); flare((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*W);
+  const r=cv.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*W, y=(ev.clientY-r.top)/r.height*W;
+  nudgeOrbiters(x,y);
+  if(catchComet(x,y)) return; // a comet takes priority over the drifting bodies
+  flare(x,y);
 });
-let last=performance.now(), spawnAcc=0, uiAcc=0, saveAcc=0;
+/* ---------- comets (UI side; the prize is cometPrize in the core) ----------
+   One crosses the scene every couple of minutes (every 20 s in debug mode), on a slightly bent path past the star. Tap it to catch it. */
+const comet={t:DEBUG?6:nextComet(Math.random), cur:null};
+function cometPos(c,u){ // position at progress u (0 to 1), bowed toward the star by its gravity
+  const ox=Math.cos(c.phi)*c.q, oy=Math.sin(c.phi)*c.q, tx=-Math.sin(c.phi)*c.dir, ty=Math.cos(c.phi)*c.dir, s=(u-.5)*c.span, bow=c.q*.22*Math.sin(Math.PI*u);
+  return [W/2+ox+tx*s-Math.cos(c.phi)*bow, W/2+oy+ty*s-Math.sin(c.phi)*bow];
+}
+function stepComet(dt){
+  if(S.size<IGNITE) return;
+  if(!comet.cur){ comet.t-=dt; if(comet.t<=0){ comet.t=DEBUG?20:nextComet(Math.random);
+      comet.cur={phi:Math.random()*6.283,q:Math.min(165,radius()+45+Math.random()*45),dir:Math.random()<.5?-1:1,span:W*1.75,u:0,trail:[]};
+      toast('☄ A comet! Tap it before it leaves.'); } return; }
+  const c=comet.cur; c.u+=dt/COMET.life; if(c.u>=1){ comet.cur=null; return; }
+  const [x,y]=cometPos(c,c.u); c.x=x; c.y=y; c.trail.push([x,y]); if(c.trail.length>26) c.trail.shift();
+}
+function catchComet(x,y){
+  const c=comet.cur; if(!c||c.x==null||Math.hypot(x-c.x,y-c.y)>COMET.hit) return false;
+  comet.cur=null; const p=cometPrize(S); if(!p) return true;
+  grantComet(S,p); update(true);
+  flares.push({a:Math.atan2(c.y-W/2,c.x-W/2),len:Math.max(10,Math.hypot(c.x-W/2,c.y-W/2)-radius()),life:1,bend:1,fizzle:false});
+  for(let i=0;i<22;i++){ const a=Math.random()*6.283, sp=40+Math.random()*90; sparks.push({x:c.x,y:c.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1}); }
+  texts.push({x:c.x,y:c.y-10,t:`+${p.k} ${p.e.sym} free`,col:'#bfe9ff',life:1.3});
+  toast(`☄ Comet caught! +${p.k} free ${p.e.name} reactor${p.k>1?'s':''}.`);
+  return true;
+}
+function drawComet(c,cx,cy,t){
+  const k=comet.cur; if(!k||k.x==null) return;
+  const away=Math.atan2(k.y-cy,k.x-cx), ca=Math.cos(away), sa=Math.sin(away), dist=Math.hypot(k.x-cx,k.y-cy), heat=Math.max(.35,Math.min(1,140/dist));
+  c.save(); c.globalCompositeOperation='lighter'; c.lineCap='round';
+  // dust tail: follows the path behind it, curved and warm
+  if(k.trail.length>2){ for(let i=1;i<k.trail.length;i++){ const f=i/k.trail.length; c.strokeStyle=`rgba(255,226,180,${.22*f*heat})`; c.lineWidth=1+5*f;
+      c.beginPath(); c.moveTo(k.trail[i-1][0],k.trail[i-1][1]); c.lineTo(k.trail[i][0],k.trail[i][1]); c.stroke(); } }
+  // ion tail: straight out from the star, blown by the solar wind
+  const L=40+70*heat, g=c.createLinearGradient(k.x,k.y,k.x+ca*L,k.y+sa*L); g.addColorStop(0,`rgba(140,210,255,${.55*heat})`); g.addColorStop(1,'rgba(140,210,255,0)');
+  c.strokeStyle=g; c.lineWidth=3; c.beginPath(); c.moveTo(k.x,k.y); c.lineTo(k.x+ca*L,k.y+sa*L); c.stroke();
+  c.lineWidth=1; c.beginPath(); c.moveTo(k.x,k.y); c.lineTo(k.x+Math.cos(away+.08)*L*.8,k.y+Math.sin(away+.08)*L*.8); c.stroke();
+  // coma and nucleus
+  const cg=c.createRadialGradient(k.x,k.y,0,k.x,k.y,12); cg.addColorStop(0,'rgba(235,250,255,.95)'); cg.addColorStop(.35,'rgba(150,220,255,.45)'); cg.addColorStop(1,'rgba(150,220,255,0)');
+  c.fillStyle=cg; c.beginPath(); c.arc(k.x,k.y,12,0,6.3); c.fill();
+  c.restore();
+  // a pulsing target ring so it reads as tappable
+  const pr=COMET.hit*.7+3*Math.sin(t*6); c.strokeStyle='rgba(191,233,255,.45)'; c.lineWidth=1; c.setLineDash([3,4]); c.beginPath(); c.arc(k.x,k.y,pr,0,6.3); c.stroke(); c.setLineDash([]);
+}
+/* ---------- planets ---------- */
+const planetFx=[];
+function planetOrbit(i,R){ return Math.min(W/2-14,R+26+i*17); }
+/* ---------- orbital dynamics (visual only) ----------
+   Planets and remnants are point masses in the system's plane (x, z), drawn on tilted, squashed ellipses (screen y = z × k,
+   rotated by tilt; z > 0 is the near side). The star pulls them into orbit, they pull on each other (and a passing comet tugs
+   them), and taps push nearby ones away a little. A gentle keeper eases every orbit back to its home radius and circular
+   speed over several seconds, so the system wobbles and perturbs but never flies apart. None of this touches the economy. */
+const ORB={GM:48600, G:25, soft:25, spring:.2, tang:.4, damp:.8, tapR:110, tapKick:32};
+const orbiters=new Map();
+function orbTarget(){ // what should be orbiting, with home radius, squash, tilt, mass and direction
+  const R=radius(), T=[], L=companions(), n=L.length;
+  (S.planets||[]).forEach((p,i)=>T.push({key:'p'+i,r0:planetOrbit(i,R),k:.42,tilt:0,m:p.u*1.5,sgn:p.w<0?-1:1,ph:p.a}));
+  L.forEach((o,j)=>{ const q=compPos(j,n,0,0,R,0); T.push({key:'c'+o.kind+o.i,r0:q.rx,k:q.ry/q.rx,tilt:q.tilt,m:o.kind==='bh'?45:o.kind==='ns'?18:12+3*o.size,sgn:j%2?-1:1,ph:j*2.39}); });
+  return T;
+}
+function syncOrbiters(){
+  const T=orbTarget(), keep=new Set();
+  for(const d of T){ keep.add(d.key); let o=orbiters.get(d.key);
+    if(!o){ const v=Math.sqrt(ORB.GM/d.r0)*d.sgn; o={x:Math.cos(d.ph)*d.r0,z:Math.sin(d.ph)*d.r0,vx:-Math.sin(d.ph)*v,vz:Math.cos(d.ph)*v}; orbiters.set(d.key,o); }
+    Object.assign(o,{r0:d.r0,k:d.k,tilt:d.tilt,m:d.m,sgn:d.sgn}); }
+  for(const k of [...orbiters.keys()]) if(!keep.has(k)) orbiters.delete(k);
+}
+function stepOrbits(dt){
+  syncOrbiters(); const L=[...orbiters.values()]; if(!L.length) return;
+  let cm=null; if(comet.cur&&comet.cur.x!=null){ const q=toPlane(comet.cur.x-W/2,comet.cur.y-W/2,{k:.42,tilt:0}); cm={x:q[0],z:q[1],m:10}; }
+  const n=3, h=Math.min(.05,dt)/n;
+  for(let s2=0;s2<n;s2++){
+    for(const o of L){
+      const r=Math.hypot(o.x,o.z)||1, ux=o.x/r, uz=o.z/r;
+      let ax=-ORB.GM*ux/(r*r), az=-ORB.GM*uz/(r*r);
+      for(const b of cm?[...L,cm]:L){ if(b===o) continue; const dx=b.x-o.x, dz=b.z-o.z, d2=dx*dx+dz*dz+ORB.soft*ORB.soft, f=ORB.G*b.m/(d2*Math.sqrt(d2)); ax+=dx*f; az+=dz*f; }
+      // keeper: spring toward the home radius, damping of radial motion, and a nudge toward circular speed
+      const vr=o.vx*ux+o.vz*uz, vt=-o.vx*uz+o.vz*ux, vc=Math.sqrt(ORB.GM/r)*o.sgn;
+      const ar=-ORB.spring*(r-o.r0)-ORB.damp*vr, at=ORB.tang*(vc-vt);
+      ax+=ar*ux-at*uz; az+=ar*uz+at*ux;
+      o.vx+=ax*h; o.vz+=az*h;
+    }
+    for(const o of L){ o.x+=o.vx*h; o.z+=o.vz*h;
+      // soft walls: never inside the star, never far off screen
+      const r=Math.hypot(o.x,o.z)||1, lo=radius()+10, hi=W/2+18;
+      if(r<lo||r>hi){ const t2=r<lo?lo:hi; o.x*=t2/r; o.z*=t2/r; const vr=(o.vx*o.x+o.vz*o.z)/t2; o.vx-=vr*o.x/t2; o.vz-=vr*o.z/t2; } }
+  }
+}
+function toScreen(o){ const ex=o.x, ey=o.z*o.k, ct=Math.cos(o.tilt), st=Math.sin(o.tilt); return {x:W/2+ex*ct-ey*st, y:W/2+ex*st+ey*ct, front:o.z>0}; }
+function toPlane(sx,sy,o){ const ct=Math.cos(o.tilt), st=Math.sin(o.tilt), ex=sx*ct+sy*st, ey=-sx*st+sy*ct; return [ex,ey/o.k]; }
+// A tap pushes nearby orbiters gently away from where it landed.
+function nudgeOrbiters(x,y){
+  for(const o of orbiters.values()){ const p=toScreen(o), d=Math.hypot(p.x-x,p.y-y); if(d>ORB.tapR) continue;
+    const [px,pz]=toPlane(p.x-x,p.y-y,o), len=Math.hypot(px,pz)||1, kick=ORB.tapKick*(1-d/ORB.tapR);
+    o.vx+=px/len*kick; o.vz+=pz/len*kick; }
+}
+function drawPlanets(c,cx,cy,R,t,front){
+  const list=S.planets||[];
+  list.forEach((p,i)=>{
+    const ob=orbiters.get('p'+i); if(!ob) return; const sp=toScreen(ob), x=sp.x, y=sp.y, isFront=sp.front; // a tilted orbit: it passes behind and in front
+    if(isFront!==front) return;
+    if(!front&&Math.hypot(x-cx,y-cy)<R) return; // hidden behind the star
+    const r=3+Math.sqrt(p.u)*1.4, base=`hsl(${p.hue},45%,55%)`, toStar=Math.atan2(cy-y,cx-x);
+    if(p.ring){ c.strokeStyle=`hsla(${p.hue},40%,75%,.55)`; c.lineWidth=1.2; c.beginPath(); c.ellipse(x,y,r*2,r*.6,-.3,0,6.3); c.stroke(); }
+    const g=c.createRadialGradient(x+Math.cos(toStar)*r*.5,y+Math.sin(toStar)*r*.5,r*.1,x,y,r*1.05);
+    g.addColorStop(0,`hsl(${p.hue},55%,78%)`); g.addColorStop(.55,base); g.addColorStop(1,`hsl(${p.hue},40%,14%)`);
+    c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,6.3); c.fill();
+  });
+  if(front){ for(let i=planetFx.length-1;i>=0;i--){ const f=planetFx[i]; f.life-=1/60; if(f.life<=0){ planetFx.splice(i,1); continue; }
+      c.strokeStyle=`rgba(190,255,220,${f.life})`; c.lineWidth=2; c.beginPath(); c.arc(f.x,f.y,30*(1-f.life)+6,0,6.3); c.stroke(); } }
+}
+function orbitGuides(c,cx,cy,R){ (S.planets||[]).forEach((p,i)=>{ const o=planetOrbit(i,R); c.strokeStyle='rgba(170,180,230,.12)'; c.lineWidth=1; c.beginPath(); c.ellipse(cx,cy,o,o*.42,0,0,6.3); c.stroke(); }); }
+let last=performance.now(), spawnAcc=0, uiAcc=0, saveAcc=0, stepGemsToasted=0;
 function frame(now){
-  const dt=Math.min(0.25,(now-last)/1000); last=now;
+  const dt=Math.max(0,Math.min(0.25,(now-last)/1000)); last=now;
   advance(S,dt);
+  if(burnStep(S,dt)){ // the last fuel layer just burnt out
+    if(!stable(S)) doCollapse('nova',true); else toast('The fuel is spent. The core fails: choose what remains.');
+  }
+  burnNotes();
   for(const b of stepSky(S,sky,dt,Math.random)) land(b);
+  stepComet(dt);
+  stepOrbits(dt);
+  if(sky.gems&&sky.gems.length){ if(!stepGemsToasted){ stepGemsToasted=1; toast('💎 A precious asteroid! It carries ×'+GEM.value+' mass. Catch it.'); } sky.gems.length=0; }
+  if(sky.formed&&sky.formed.length){ for(const f of sky.formed){ planetFx.push({x:W/2+f.x,y:W/2+f.y,life:1}); texts.push({x:W/2+f.x,y:W/2+f.y-12,t:'A planet forms!',col:'#bfffd9',life:1.4}); }
+    toast(`🪐 The nebulae condensed into a planet! It pulls in mass for the rest of this run.`); sky.formed.length=0; update(true); }
   uiAcc+=dt; if(uiAcc>0.1){ uiAcc=0; update(false); }
   saveAcc+=dt; if(saveAcc>5){ saveAcc=0; save(); }
   const rate=perSec(S); spawnAcc+=dt*Math.min(40,3+Math.log10(1+rate*1000)*5);
@@ -439,35 +772,301 @@ function frame(now){
   draw(now/1000,dt);
   requestAnimationFrame(frame);
 }
-function draw(t,dt){
-  const c=ctx, cx=W/2, cy=W/2, R=radius()*(1+0.012*Math.sin(t*2.2));
-  c.clearRect(0,0,W,W); c.fillStyle='#02030a'; c.fillRect(0,0,W,W);
-  for(const s of bgStars){ c.globalAlpha=0.4+0.4*Math.sin(t*1.5+s.p); c.fillStyle='#fff'; c.beginPath(); c.arc(s.x,s.y,s.r,0,6.3); c.fill(); }
+/* ---------- the star's look ---------- */
+const REDUCE=(()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
+// A seamless cellular texture: bright convection cells with dark lanes between them (a stand-in for solar granulation).
+function makeGranules(seed,cells){
+  const N=192, o=document.createElement('canvas'); o.width=o.height=N; const g=o.getContext('2d'), im=g.createImageData(N,N);
+  let q=seed; const rnd=()=>{ q=(q*1664525+1013904223)>>>0; return q/4294967296; };
+  const pts=[]; for(let j=0;j<cells;j++) for(let i=0;i<cells;i++) pts.push([(i+.15+.7*rnd())/cells,(j+.15+.7*rnd())/cells]);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const u=x/N, v=y/N, ci=Math.floor(u*cells), cj=Math.floor(v*cells); let d1=9,d2=9;
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){
+      const ii=(ci+di+cells)%cells, jj=(cj+dj+cells)%cells, p=pts[jj*cells+ii];
+      const px=p[0]+(ci+di<0?-1:ci+di>=cells?1:0), py=p[1]+(cj+dj<0?-1:cj+dj>=cells?1:0), dd=Math.hypot(u-px,v-py)*cells;
+      if(dd<d1){ d2=d1; d1=dd; } else if(dd<d2) d2=dd; }
+    const edge=Math.min(1,(d2-d1)*1.35), val=Math.round(95+140*Math.pow(edge,.6)), k=(y*N+x)*4;
+    im.data[k]=im.data[k+1]=im.data[k+2]=val; im.data[k+3]=255; }
+  g.putImageData(im,0,0); return o;
+}
+let GRAN=null;
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)), rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`, rgba=(a,al)=>`rgba(${a[0]},${a[1]},${a[2]},${al})`;
+// Sunspots live on the sphere (longitude, latitude) and drift with the star's rotation, so they foreshorten toward the limb.
+const spots=Array.from({length:6},(_,i)=>({lon:i*1.05+Math.random(),lat:(Math.random()-.5)*1.0,r:.045+Math.random()*.045}));
+// Prominences: arcs of hot plasma that rise from the limb and fall back.
+const proms=[];
+function stepProms(dt){
+  if(proms.length<3&&Math.random()<dt*0.5) proms.push({a:Math.random()*6.283,span:.22+Math.random()*.25,h:.07+Math.random()*.11,life:1,speed:.12+Math.random()*.12,flip:Math.random()<.5?-1:1});
+  for(let i=proms.length-1;i>=0;i--){ proms[i].life-=dt*proms[i].speed; if(proms[i].life<=0) proms.splice(i,1); }
+}
+function drawBackdrop(c,t,col){
+  c.fillStyle='#02030a'; c.fillRect(0,0,W,W);
+  const g=c.createRadialGradient(W/2,W/2,10,W/2,W/2,W*.75); g.addColorStop(0,rgba(col,.10)); g.addColorStop(.6,'rgba(30,40,90,.07)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g; c.fillRect(0,0,W,W);
+  for(const s of bgStars){ c.globalAlpha=(0.35+0.4*Math.sin(t*1.5+s.p))*(s.r>1?1:.8); c.fillStyle=s.r>1.05?'#cfe0ff':'#fff'; c.beginPath(); c.arc(s.x,s.y,s.r,0,6.3); c.fill(); }
   c.globalAlpha=1;
-  const st=stageOf(S.size), [r,g,b]=st.col, ign=S.size>=IGNITE;
-  // corona
-  const glowR=R*(ign?2.6:1.7), gr=c.createRadialGradient(cx,cy,R*0.6,cx,cy,glowR);
-  gr.addColorStop(0,`rgba(${r},${g},${b},${ign?0.5:0.18})`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+}
+function drawCorona(c,cx,cy,R,t,col,heat){
+  c.save(); c.globalCompositeOperation='lighter';
+  const rs=heat>.5?2.9:1.8, glowR=R*rs, gr=c.createRadialGradient(cx,cy,R*.9,cx,cy,glowR);
+  gr.addColorStop(0,rgba(mix(col,[255,255,255],.35),.42*heat)); gr.addColorStop(.18,rgba(col,.22*heat)); gr.addColorStop(.5,rgba(col,.07*heat)); gr.addColorStop(1,rgba(col,0));
   c.fillStyle=gr; c.beginPath(); c.arc(cx,cy,glowR,0,6.3); c.fill();
-  // body
-  const body=c.createRadialGradient(cx-R*.25,cy-R*.25,R*.1,cx,cy,R);
-  body.addColorStop(0,`rgb(${Math.min(255,r+60)},${Math.min(255,g+60)},${Math.min(255,b+60)})`);
-  body.addColorStop(0.7,`rgb(${r},${g},${b})`); body.addColorStop(1,`rgb(${r*0.6|0},${g*0.5|0},${b*0.5|0})`);
+  if(heat>.5){ // streamers: soft, elongated glows that breathe and slowly turn
+    const n=18; for(let i=0;i<n;i++){
+      const a=i*(6.283/n)+t*.015+Math.sin(i*5.1)*.2, len=R*(.45+.55*(.5+.5*Math.sin(t*.35+i*2.3)))*(i%4===0?1.5:1), w=R*(.07+.05*((i*7)%3)/2);
+      c.save(); c.translate(cx+Math.cos(a)*R*.9,cy+Math.sin(a)*R*.9); c.rotate(a); c.scale(len,w);
+      const g=c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,rgba(mix(col,[255,255,255],.4),.13)); g.addColorStop(1,rgba(col,0));
+      c.fillStyle=g; c.beginPath(); c.arc(0,0,1,0,6.3); c.fill(); c.restore(); }
+  }
+  c.restore();
+}
+function renderSurface(c,cx,cy,R,t,col,heat){
+  const core=mix(col,[255,250,238],.6), mid=mix(col,[255,244,220],.18), limb=mix(col,[0,0,0],.3).map((v,i)=>Math.round(v*[1,.78,.65][i]));
+  // sphere with limb darkening: the edge is dimmer and redder than the middle
+  const body=c.createRadialGradient(cx,cy,0,cx,cy,R);
+  body.addColorStop(0,rgb(mix([0,0,0],core,heat))); body.addColorStop(.45,rgb(mix([0,0,0],mid,heat))); body.addColorStop(.8,rgb(mix([0,0,0],col,heat*.92))); body.addColorStop(1,rgb(mix([0,0,0],limb,heat)));
   c.fillStyle=body; c.beginPath(); c.arc(cx,cy,R,0,6.3); c.fill();
-  // granulation
   c.save(); c.beginPath(); c.arc(cx,cy,R,0,6.3); c.clip();
-  for(let i=0;i<26;i++){ const a=i*2.4+t*0.15*(i%3+1)*0.3, d=R*((i*0.37)%0.95); c.globalAlpha=0.10; c.fillStyle=i%2?'#fff':'#000';
-    c.beginPath(); c.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,R*0.1+((i*7)%5),0,6.3); c.fill(); }
-  c.restore(); c.globalAlpha=1;
-  // onion shells for unlocked elements
-  ELEMENTS.forEach((e,i)=>{
-    if(S.size<e.unlock || !(S.owned[e.id]>0)) return;
-    const fr=1-(i+1)*0.14; c.strokeStyle=e.color; c.globalAlpha=0.65; c.lineWidth=2.2;
-    c.setLineDash([6,4]); c.lineDashOffset=-t*8*(i%2?-1:1);
-    c.beginPath(); c.arc(cx,cy,R*fr,0,6.3); c.stroke();
+  // granulation: two layers of convection cells, one boiling over the other
+  if(!GRAN) GRAN=[makeGranules(7,28),makeGranules(31,7),makeGranules(53,28)];
+  const tt=REDUCE?t*.2:t; c.globalCompositeOperation='soft-light';
+  const layers=[[GRAN[0],R*1.6,.75*heat,3,1.4,.5+.5*Math.sin(tt*.55)],[GRAN[2],R*1.6,.75*heat,-2.2,2.1,.5-.5*Math.sin(tt*.55)],[GRAN[1],R*3,.5*heat,1.1,-.6,1]];
+  for(const [tex,ts,al,vx,vy,w] of layers){
+    const ox=((tt*vx)%ts+ts)%ts, oy=((tt*vy)%ts+ts)%ts; c.globalAlpha=Math.max(0,Math.min(1,al*w));
+    for(let x=cx-R-ox;x<cx+R;x+=ts) for(let y=cy-R-oy;y<cy+R;y+=ts) c.drawImage(tex,x,y,ts,ts); }
+  c.globalAlpha=1; c.globalCompositeOperation='source-over';
+  // sunspots: a dark core inside a paler rim, squashed by the viewing angle
+  if(heat>.5){
+    for(const sp of spots){
+      const lon=sp.lon+tt*.05, mu=Math.cos(sp.lat)*Math.cos(lon); if(mu<=.12) continue;
+      const x=cx+R*Math.cos(sp.lat)*Math.sin(lon), y=cy-R*Math.sin(sp.lat), r=R*sp.r, a=Math.min(1,(mu-.12)*2.5);
+      c.save(); c.translate(x,y); c.rotate(Math.atan2(y-cy,x-cx)+1.5708); c.scale(mu,1);
+      let g=c.createRadialGradient(0,0,r*.2,0,0,r*1.6); g.addColorStop(0,`rgba(20,6,0,${.75*a})`); g.addColorStop(.45,`rgba(60,18,4,${.55*a})`); g.addColorStop(1,'rgba(60,18,4,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(0,0,r*1.6,0,6.3); c.fill(); c.restore(); }
+  }
+  // limb darkening on top of the texture, so the cells fade toward the edge and the ball reads as round
+  const ld=c.createRadialGradient(cx,cy,R*.2,cx,cy,R);
+  ld.addColorStop(0,'rgba(0,0,0,0)'); ld.addColorStop(.6,'rgba(0,0,0,.05)'); ld.addColorStop(.85,'rgba(0,0,0,.2)'); ld.addColorStop(.96,'rgba(0,0,0,.36)'); ld.addColorStop(1,'rgba(0,0,0,.5)');
+  c.fillStyle=ld; c.beginPath(); c.arc(cx,cy,R,0,6.3); c.fill();
+  // a soft specular-free highlight, as if lit from within and slightly toward the viewer
+  const hl=c.createRadialGradient(cx-R*.18,cy-R*.2,0,cx-R*.18,cy-R*.2,R*.7); hl.addColorStop(0,`rgba(255,246,225,${.16*heat})`); hl.addColorStop(1,'rgba(255,246,225,0)');
+  c.fillStyle=hl; c.fillRect(cx-R,cy-R,2*R,2*R);
+  c.restore();
+  // chromosphere: a thin pink-red rim
+  c.save(); c.globalCompositeOperation='lighter'; c.strokeStyle=`rgba(255,110,95,${.4*heat})`; c.lineWidth=1.6; c.beginPath(); c.arc(cx,cy,R*.996,0,6.3); c.stroke();
+  c.strokeStyle=`rgba(255,200,170,${.18*heat})`; c.lineWidth=3.5; c.beginPath(); c.arc(cx,cy,R*1.01,0,6.3); c.stroke(); c.restore();
+}
+// The surface is the expensive part, so it is rendered offscreen about 20 times a second (4 with reduced motion) and scaled to the
+// current radius each frame. Granulation moves slowly enough that nobody can tell.
+const surf={cv:document.createElement('canvas'),t:-9,R:0,key:''};
+function drawSurface(c,cx,cy,R,t,col,heat,R0){
+  const d=cv.width/W, pad=5, size=Math.ceil((R0+pad)*2*d), key=col.join()+'|'+heat;
+  if(t-surf.t>(REDUCE?.25:.05)||Math.abs(R0-surf.R)>.4||key!==surf.key||surf.cv.width!==size){
+    if(surf.cv.width!==size){ surf.cv.width=size; surf.cv.height=size; }
+    const g=surf.cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,size,size);
+    renderSurface(g,R0+pad,R0+pad,R0,t,col,heat); surf.t=t; surf.R=R0; surf.key=key; }
+  const half=(R0+pad)*R/R0; c.drawImage(surf.cv,cx-half,cy-half,half*2,half*2);
+}
+function drawProms(c,cx,cy,R,dt){
+  stepProms(dt); c.save(); c.globalCompositeOperation='lighter'; c.lineCap='round';
+  for(const p of proms){
+    const k=Math.sin(Math.PI*p.life), h=R*p.h*(.35+.65*k), a0=p.a-p.span*.5, a1=p.a+p.span*.5, am=p.a+p.flip*p.span*.1,
+      x0=cx+Math.cos(a0)*R*.985, y0=cy+Math.sin(a0)*R*.985, x1=cx+Math.cos(a1)*R*.985, y1=cy+Math.sin(a1)*R*.985, xm=cx+Math.cos(am)*(R+h*2), ym=cy+Math.sin(am)*(R+h*2);
+    const sc=Math.max(.6,R/90);
+    for(const [w,col] of [[11,`rgba(255,60,40,${.12*k})`],[5.5,`rgba(255,110,70,${.3*k})`],[2.2,`rgba(255,190,150,${.35*k})`]]){
+      c.strokeStyle=col; c.lineWidth=w*sc; c.beginPath(); c.moveTo(x0,y0); c.quadraticCurveTo(xm,ym,x1,y1); c.stroke(); } }
+  c.restore();
+}
+// Inside the star: the fuel layers (six arcs that drain in the order they burn out), the stability ring, and a readout at the core.
+function drawMeters(c,cx,cy,R,t){
+  if(!burnOn(S)) return; // the meters only exist once the core starts to burn
+  const n=ELEMENTS.length, k=burnLayer(S), done=burnDone(S), gap=.07, seg=(6.283-n*gap)/n, R1=R*.86, R2=R*.69, top=-1.5708;
+  const dark='rgba(4,2,8,.55)';
+  c.save(); c.lineCap='butt';
+  // fuel arcs
+  c.lineWidth=Math.max(7,R*.075);
+  for(let i=0;i<n;i++){
+    const a0=top+i*(seg+gap), a1=a0+seg, e=ELEMENTS[i];
+    c.strokeStyle=dark; c.beginPath(); c.arc(cx,cy,R1,a0,a1); c.stroke();
+    let f=0; if(done||i<k) f=0; else if(i>k) f=1; else f=1-(S.burn-k*BURN.step)/BURN.step;
+    if(f>0.002){ c.strokeStyle=e.color; c.globalAlpha=i===k?.8+.2*Math.sin(t*6):.95; c.beginPath(); c.arc(cx,cy,R1,a0,a0+seg*f); c.stroke(); c.globalAlpha=1; }
+    else { c.strokeStyle='rgba(120,120,130,.35)'; c.lineWidth=1.5; c.beginPath(); c.arc(cx,cy,R1,a0,a1); c.stroke(); c.lineWidth=Math.max(7,R*.075); }
+    const am=(a0+a1)/2; c.fillStyle=f>0.002?'rgba(10,8,20,.85)':'rgba(190,190,200,.5)'; c.font='800 9px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(e.sym,cx+Math.cos(am)*R1,cy+Math.sin(am)*R1+.5);
+  }
+  // stability ring: fills while the star stays above the line, drains below it
+  const line=burnLine(S), above=S.size>=line, st=stable(S), sv=Math.max(0,Math.min(1,S.stab||0));
+  c.lineWidth=Math.max(6,R*.06); c.strokeStyle=dark; c.beginPath(); c.arc(cx,cy,R2,0,6.3); c.stroke();
+  if(sv>0.002){ c.save(); if(st){ c.globalCompositeOperation='lighter'; c.strokeStyle='rgba(255,226,122,.22)'; c.lineWidth+=8; c.beginPath(); c.arc(cx,cy,R2,0,6.3); c.stroke(); c.lineWidth-=8; c.globalCompositeOperation='source-over'; }
+    const g=c.createLinearGradient(cx-R2,cy,cx+R2,cy); if(above){ g.addColorStop(0,'#6aa8ff'); g.addColorStop(1,'#ffe27a'); } else { g.addColorStop(0,'#ff6a4a'); g.addColorStop(1,'#ffb347'); }
+    c.strokeStyle=st?'#ffe27a':g; c.beginPath(); c.arc(cx,cy,R2,top,top+6.283*sv); c.stroke(); c.restore(); }
+  // core readout
+  const cg=c.createRadialGradient(cx,cy,0,cx,cy,R*.55); cg.addColorStop(0,'rgba(12,10,22,.78)'); cg.addColorStop(1,'rgba(12,10,22,0)'); c.fillStyle=cg; c.beginPath(); c.arc(cx,cy,R*.55,0,6.3); c.fill();
+  c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round'; c.strokeStyle='rgba(0,0,0,.75)'; c.lineWidth=3;
+  const T=(str,x,y)=>{ c.strokeText(str,x,y); c.fillText(str,x,y); };
+  const fs=Math.max(15,R*.2);
+  c.fillStyle='#aab3dd'; c.font='700 9px system-ui,sans-serif';
+  if(done){ T('FUEL SPENT',cx,cy-fs*.55); c.fillStyle=st?'#ffe27a':'#ff9a7a'; c.font='800 '+Math.round(fs*.8)+'px system-ui,sans-serif'; T(st?'STABLE':'FAILED',cx,cy+fs*.35); }
+  else { T('CORE FAILS IN',cx,cy-fs*.75); c.fillStyle='#fff'; c.font='800 '+Math.round(fs)+'px system-ui,sans-serif'; T(mmss(burnEnd()-S.burn),cx,cy+fs*.05);
+    c.fillStyle=st?'#ffe27a':above?'#8fd0ff':'#ff8a6a'; c.font='700 10px system-ui,sans-serif'; T(st?'STABLE':above?'STABILISING':'BELOW LINE',cx,cy+fs*.72); }
+  c.fillStyle='#aab3dd'; c.font='600 9px system-ui,sans-serif'; T('line '+fmt(line)+' M☉',cx,cy+fs*1.18);
+  c.restore();
+}
+/* ---------- solar wind (visual only) ----------
+   Charged particles stream out from the limb along a gently curved Parker spiral (the star's rotation winds them up).
+   It strengthens as the star grows, blows harder while the core is below the stability line, and now and then a gust
+   throws a dense cone of plasma in one direction. Drifting bodies grow tails that point away from the star. */
+const wind=[], gust={t:5+Math.random()*5,a:0,left:0};
+function windLevel(){
+  if(S.size<IGNITE) return 0;
+  let w=.35+Math.min(.85,Math.log10(1+S.size)/5);
+  if(burnOn(S)&&!burnDone(S)&&S.size<burnLine(S)) w*=1.6;
+  return REDUCE?w*.35:w;
+}
+function spawnWind(a,R,speed){
+  if(wind.length>(REDUCE?50:170)) return;
+  wind.push({a,r0:R*1.02,d:R*1.02,v:(55+Math.random()*75)*speed,k:.0035+Math.random()*.002,len:6+Math.random()*12*speed,w:Math.random()<.2?1.6:.9});
+}
+function windBurst(){ const R=radius(); for(let i=0;i<150;i++) spawnWind(Math.random()*6.283,R,2.4+Math.random()); }
+function drawWind(c,cx,cy,R,dt,col){
+  const lvl=windLevel();
+  let n=dt*lvl*42; while(n>0){ if(Math.random()<n) spawnWind(Math.random()*6.283,R,1); n--; }
+  gust.t-=dt;
+  if(lvl&&gust.t<=0){ gust.t=7+Math.random()*9; gust.a=Math.random()*6.283; gust.left=.9; }
+  if(gust.left>0){ gust.left-=dt; let g=dt*lvl*150; while(g>0){ if(Math.random()<g) spawnWind(gust.a+(Math.random()-.5)*.75,R,1.8); g--; } }
+  if(!wind.length) return;
+  const tint=mix(col,[205,228,255],.55), maxD=W*.75;
+  // strokes are batched into a few brightness bands (one path each) so a dense wind stays cheap
+  const bands=[[],[],[],[]];
+  for(let i=wind.length-1;i>=0;i--){
+    const p=wind[i]; p.d+=p.v*dt; p.v*=1+dt*.15; // it accelerates away from the star, like the real wind
+    if(p.d>maxD){ wind.splice(i,1); continue; }
+    const tail=Math.max(p.r0,p.d-p.len*(1+p.v/160)), a1=p.a+p.k*(p.d-p.r0), a0=p.a+p.k*(tail-p.r0);
+    const fade=Math.min(1,(p.d-p.r0)/30)*Math.min(1,(maxD-p.d)/80)*(p.w>1?1:.75);
+    bands[Math.min(3,Math.floor(fade*4))].push(cx+Math.cos(a0)*tail,cy+Math.sin(a0)*tail,cx+Math.cos(a1)*p.d,cy+Math.sin(a1)*p.d);
+  }
+  c.save(); c.globalCompositeOperation='lighter'; c.lineCap='round'; c.lineWidth=1.1;
+  bands.forEach((L,j)=>{ if(!L.length) return; c.strokeStyle=rgba(tint,.36*(j+.5)/4); c.beginPath();
+    for(let i=0;i<L.length;i+=4){ c.moveTo(L[i],L[i+1]); c.lineTo(L[i+2],L[i+3]); } c.stroke(); });
+  c.restore();
+}
+// A drifting body's tail: the wind blows its dust and gas outward, longer the closer it is to the star.
+function drawWindTail(c,b,bx,by,br,R){
+  const lvl=windLevel(); if(!lvl) return;
+  const close=Math.max(0,Math.min(1,1-(b.d-R)/Math.max(1,skyDist(S)-R))), cloud=b.kind==='cloud';
+  const L=(cloud?14+38*close:6+20*close)*Math.min(1.3,lvl)*(1+.08*Math.sin(performance.now()/300+b.ph*5));
+  if(L<3) return;
+  const a=b.a+.12, ex=bx+Math.cos(a)*(br+L), ey=by+Math.sin(a)*(br+L), g=c.createLinearGradient(bx,by,ex,ey);
+  g.addColorStop(0,cloud?'rgba(120,200,255,.32)':'rgba(220,205,180,.26)'); g.addColorStop(1,'rgba(120,200,255,0)');
+  c.save(); c.globalCompositeOperation='lighter'; c.strokeStyle=g; c.lineCap='round';
+  c.lineWidth=cloud?br*1.1:Math.max(1.5,br*.7); c.beginPath(); c.moveTo(bx,by); c.lineTo(ex,ey); c.stroke(); c.restore();
+}
+/* ---------- the stellar system: remnants of past runs orbit the new star (visual only) ----------
+   Past supernovae coalesce into companion stars (binary, triple…; more novae make them bigger), every pulsar is a neutron
+   star with sweeping beams, every singularity a black hole with an accretion disc. Up to 2 of each are drawn. */
+let compBorn=null;
+const COMP_COLS=[[170,200,255],[255,226,160],[255,150,110]];
+function companions(){
+  const L=[], nv=S.novae||0, ns=Math.min(2,nv);
+  for(let i=0;i<ns;i++){ const share=Math.floor(nv/ns)+(i<nv%ns?1:0); L.push({kind:'star',i,size:5+2.2*Math.sqrt(share),col:COMP_COLS[i%3]}); }
+  for(let i=0;i<Math.min(2,S.pulsars||0);i++) L.push({kind:'ns',i});
+  for(let i=0;i<Math.min(2,S.holes||0);i++) L.push({kind:'bh',i,size:6.5+2*Math.sqrt(Math.max(1,(S.holes||0)-i))});
+  return L;
+}
+function systemName(){ const n=1+Math.min(2,S.novae||0)+Math.min(2,S.pulsars||0)+Math.min(2,S.holes||0);
+  return ['','','Binary system','Triple system','Quadruple system','Quintuple system','Sextuple system','Septuple system'][n]||''; }
+function compPos(j,n,cx,cy,R,t){
+  const rx=Math.min(W/2-12,R+48+j*11+(n>4?0:6)), ry=rx*(.24+.05*(j%3)), tilt=(j%2?-1:1)*(.12+.07*j), w=(j%2?-1:1)*.22/(1+j*.2), ph=j*2.39+t*w;
+  const ex=Math.cos(ph)*rx, ey=Math.sin(ph)*ry, ct=Math.cos(tilt), st=Math.sin(tilt);
+  return {x:cx+ex*ct-ey*st, y:cy+ex*st+ey*ct, front:Math.sin(ph)>0, rx, ry, tilt};
+}
+function drawStream(c,x0,y0,x1,y1,col,al){ // a curved ribbon of gas from one body to another
+  const mx=(x0+x1)/2+(y1-y0)*.25, my=(y0+y1)/2-(x1-x0)*.25, g=c.createLinearGradient(x0,y0,x1,y1);
+  g.addColorStop(0,`rgba(${col},${al})`); g.addColorStop(1,`rgba(${col},${al*.15})`);
+  c.save(); c.globalCompositeOperation='lighter'; c.strokeStyle=g; c.lineCap='round';
+  for(const [w,k] of [[5,.35],[2,1]]){ c.globalAlpha=k; c.lineWidth=w; c.beginPath(); c.moveTo(x0,y0); c.quadraticCurveTo(mx,my,x1,y1); c.stroke(); }
+  c.restore();
+}
+function drawCompanions(c,cx,cy,R,t,front){
+  const L=companions(), n=L.length; if(!n) return;
+  if(!front){ L.forEach((o,j)=>{ const p=compPos(j,n,cx,cy,R,t); c.save(); c.translate(cx,cy); c.rotate(p.tilt); c.strokeStyle='rgba(170,180,230,.08)'; c.lineWidth=1;
+      c.beginPath(); c.ellipse(0,0,p.rx,p.ry,0,0,6.3); c.stroke(); c.restore(); }); }
+  L.forEach((o,j)=>{
+    const ob=orbiters.get('c'+o.kind+o.i); if(!ob) return; let p=toScreen(ob); if(p.front!==front) return;
+    if(!front&&Math.hypot(p.x-cx,p.y-cy)<R) return; // behind the star
+    // a freshly made remnant spirals out from the centre to its orbit over 3 s
+    const newest=compBorn&&((compBorn.id==='nova'&&o.kind==='star'&&o.i===Math.min(2,S.novae||0)-1)||((compBorn.id==='ns'||compBorn.id==='hyper')&&o.kind==='ns'&&o.i===Math.min(2,S.pulsars)-1)||((compBorn.id==='bh'||compBorn.id==='hyper')&&o.kind==='bh'&&o.i===Math.min(2,S.holes)-1));
+    let grow=1; if(newest){ grow=Math.min(1,(t-compBorn.t)/3); if(grow>=1&&o.kind!=='star') {} const e=1-Math.pow(1-grow,3); p={...p,x:cx+(p.x-cx)*e,y:cy+(p.y-cy)*e}; }
+    const d=Math.hypot(p.x-cx,p.y-cy), close=Math.max(0,1-(d-R)/70);
+    if(o.kind==='star'){
+      const r=o.size*(.4+.6*grow), col=o.col.join(',');
+      if(close>0&&front) drawStream(c,p.x,p.y,cx+(p.x-cx)/d*R,cy+(p.y-cy)/d*R,col,.35*close); // it feeds gas onto your star
+      c.save(); c.globalCompositeOperation='lighter';
+      const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3.2); g.addColorStop(0,`rgba(${col},.5)`); g.addColorStop(1,`rgba(${col},0)`); c.fillStyle=g; c.beginPath(); c.arc(p.x,p.y,r*3.2,0,6.3); c.fill(); c.restore();
+      const b=c.createRadialGradient(p.x-r*.2,p.y-r*.2,0,p.x,p.y,r); b.addColorStop(0,'#fffaf0'); b.addColorStop(.6,rgb(o.col)); b.addColorStop(1,rgb(mix(o.col,[0,0,0],.35)));
+      c.fillStyle=b; c.beginPath(); c.arc(p.x,p.y,r,0,6.3); c.fill();
+    } else if(o.kind==='ns'){
+      const spin=t*7+j*1.3, pulse=.6+.4*Math.abs(Math.sin(spin*2));
+      c.save(); c.globalCompositeOperation='lighter';
+      for(const sgn of [1,-1]){ const a=spin+(sgn<0?Math.PI:0), L2=44*grow, bg=c.createLinearGradient(p.x,p.y,p.x+Math.cos(a)*L2,p.y+Math.sin(a)*L2*.6);
+        bg.addColorStop(0,`rgba(180,220,255,${.55*pulse})`); bg.addColorStop(1,'rgba(180,220,255,0)'); c.fillStyle=bg;
+        c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x+Math.cos(a-.09)*L2,p.y+Math.sin(a-.09)*L2*.6); c.lineTo(p.x+Math.cos(a+.09)*L2,p.y+Math.sin(a+.09)*L2*.6); c.closePath(); c.fill(); }
+      const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,10); g.addColorStop(0,`rgba(220,240,255,${pulse})`); g.addColorStop(1,'rgba(150,200,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(p.x,p.y,10,0,6.3); c.fill();
+      c.restore(); c.fillStyle='#f4faff'; c.beginPath(); c.arc(p.x,p.y,2.2,0,6.3); c.fill();
+    } else {
+      const r=o.size*(.3+.7*grow), spin=t*1.6+j;
+      if(close>0&&front) drawStream(c,cx+(p.x-cx)/d*R,cy+(p.y-cy)/d*R,p.x,p.y,'255,170,110',.45*close); // it strips gas off your star
+      c.save(); c.translate(p.x,p.y); c.rotate(-.25+o.i*.35);
+      // accretion disc: a hot ellipse, brighter on the side swinging toward you (Doppler beaming), flickering slowly
+      c.globalCompositeOperation='lighter';
+      const dg=c.createLinearGradient(-r*3.4,0,r*3.4,0), fl=.85+.15*Math.sin(spin*3);
+      dg.addColorStop(0,`rgba(255,120,60,${.25*fl})`); dg.addColorStop(.5,`rgba(255,200,140,${.55*fl})`); dg.addColorStop(1,`rgba(255,245,225,${.95*fl})`);
+      for(const [rr,w] of [[3.1,r*.9],[2.2,r*.7],[1.55,r*.45]]){ c.strokeStyle=dg; c.lineWidth=w; c.globalAlpha=rr>3?.45:rr>2?.75:1; c.beginPath(); c.ellipse(0,0,r*rr,r*rr*.3,0,0,6.3); c.stroke(); }
+      c.globalAlpha=1;
+      // light bent over the top of the hole: the far side of the disc seen above it
+      c.strokeStyle=`rgba(255,215,170,${.45*fl})`; c.lineWidth=r*.35; c.beginPath(); c.ellipse(0,0,r*1.45,r*1.3,0,Math.PI*1.05,Math.PI*1.95); c.stroke();
+      c.setLineDash([]); c.globalCompositeOperation='source-over';
+      // event horizon with a thin photon ring
+      c.fillStyle='#000'; c.beginPath(); c.arc(0,0,r,0,6.3); c.fill();
+      c.strokeStyle='rgba(255,225,180,.8)'; c.lineWidth=1; c.beginPath(); c.arc(0,0,r*1.12,0,6.3); c.stroke();
+      c.restore();
+    }
   });
-  c.setLineDash([]); c.globalAlpha=1;
-  if(S.size>=IRON_AT){ c.fillStyle='#c8ccd8'; c.globalAlpha=0.9; c.beginPath(); c.arc(cx,cy,Math.max(3,R*0.1),0,6.3); c.fill(); c.globalAlpha=1; }
+}
+// A precious asteroid: a big faceted rock veined with gold and crystal, with a warm glow, glints and a label.
+function drawGem(c,b,bx,by,br,t){
+  c.save(); c.globalCompositeOperation='lighter';
+  const gl=c.createRadialGradient(bx,by,br*.4,bx,by,br*2.2); gl.addColorStop(0,'rgba(255,210,90,.38)'); gl.addColorStop(1,'rgba(255,170,40,0)');
+  c.fillStyle=gl; c.beginPath(); c.arc(bx,by,br*2.2,0,6.3); c.fill(); c.restore();
+  const n=9, pts=[]; for(let j=0;j<n;j++){ const ang=j*6.2832/n+b.ph+t*.35, rad=br*(.78+.22*Math.sin(j*2.7+b.ph*3)); pts.push([bx+Math.cos(ang)*rad,by+Math.sin(ang)*rad]); }
+  // facets: each wedge shaded by which way it faces, so the rock reads as cut stone
+  for(let j=0;j<n;j++){ const [x0,y0]=pts[j], [x1,y1]=pts[(j+1)%n], mid=Math.atan2((y0+y1)/2-by,(x0+x1)/2-bx), lit=.5+.5*Math.cos(mid+2.3);
+    c.fillStyle=j%3===0?`rgb(${120+90*lit|0},${200+50*lit|0},${220+35*lit|0})`:`rgb(${150+105*lit|0},${110+90*lit|0},${30+40*lit|0})`;
+    c.beginPath(); c.moveTo(bx,by); c.lineTo(x0,y0); c.lineTo(x1,y1); c.closePath(); c.fill(); }
+  c.strokeStyle='rgba(255,236,170,.9)'; c.lineWidth=1.2; c.beginPath(); pts.forEach(([x,y],j)=>c[j?'lineTo':'moveTo'](x,y)); c.closePath(); c.stroke();
+  // glints that twinkle across the surface
+  c.save(); c.globalCompositeOperation='lighter';
+  for(let k=0;k<3;k++){ const a=b.ph*5+k*2.1, ph=(t*1.3+k*.7)%2, al=Math.max(0,1-Math.abs(ph-1)*2.2); if(al<=0) continue;
+    const gx=bx+Math.cos(a)*br*.45, gy=by+Math.sin(a)*br*.45, L=br*.55*al; c.strokeStyle=`rgba(255,255,235,${al})`; c.lineWidth=1.3;
+    c.beginPath(); c.moveTo(gx-L,gy); c.lineTo(gx+L,gy); c.moveTo(gx,gy-L); c.lineTo(gx,gy+L); c.stroke(); }
+  c.restore();
+  c.font='800 9px system-ui,sans-serif'; c.textAlign='center'; c.lineJoin='round'; c.strokeStyle='rgba(0,0,0,.7)'; c.lineWidth=3; c.fillStyle='#ffe27a';
+  c.strokeText('PRECIOUS ×'+GEM.value,bx,by+br+12); c.fillText('PRECIOUS ×'+GEM.value,bx,by+br+12);
+}
+function draw(t,dt){
+  const c=ctx, cx=W/2, cy=W/2, ign=S.size>=IGNITE;
+  const unstable=burnOn(S)&&!burnDone(S)&&S.size<burnLine(S), wob=REDUCE?0:(unstable?.02:.008);
+  const R=radius()*(1+wob*Math.sin(t*(unstable?5:2.2)));
+  const col=stageOf(S.size).col, heat=ign?1:.45;
+  c.clearRect(0,0,W,W); drawBackdrop(c,t,col);
+  drawCompanions(c,cx,cy,R,t,false); orbitGuides(c,cx,cy,R); drawPlanets(c,cx,cy,R,t,false);
+  drawCorona(c,cx,cy,R,t,col,heat);
+  drawWind(c,cx,cy,R,dt,col);
+  drawSurface(c,cx,cy,R,t,col,heat,radius());
+  if(unstable){ c.save(); c.globalCompositeOperation='source-atop'; c.fillStyle=`rgba(255,40,20,${.07+.05*Math.sin(t*5)})`; c.beginPath(); c.arc(cx,cy,R,0,6.3); c.fill(); c.restore(); }
+  if(ign) drawProms(c,cx,cy,R,dt);
+  drawMeters(c,cx,cy,R,t);
+  drawPlanets(c,cx,cy,R,t,true);
+  drawCompanions(c,cx,cy,R,t,true);
   // solar flares: a glowing loop that leaps from the limb toward where you tapped
   c.save(); c.globalCompositeOperation='lighter'; c.lineCap='round';
   for(let i=flares.length-1;i>=0;i--){ const f=flares[i]; f.life-=dt*1.8; if(f.life<=0){ flares.splice(i,1); continue; }
@@ -486,10 +1085,12 @@ function draw(t,dt){
       g.addColorStop(0,'rgba(255,190,110,.55)'); g.addColorStop(1,'rgba(255,190,110,0)');
       c.strokeStyle=g; c.lineWidth=b.kind==='cloud'?5:2; c.lineCap='round'; c.beginPath(); c.moveTo(bx,by); c.lineTo(bx+ca*L,by+sa*L); c.stroke(); }
     const br=bodyR(b)*near; // size follows mass
+    drawWindTail(c,b,bx,by,br,R);
     if(b.kind==='cloud'){
       for(let j=0;j<4;j++){ const ang=b.ph+j*1.7+t*.2, ox=bx+Math.cos(ang)*br*.5, oy=by+Math.sin(ang)*br*.36, pr=br*(.8+.11*j);
         const g=c.createRadialGradient(ox,oy,0,ox,oy,pr), col=j%2?'90,200,220':'150,120,255';
         g.addColorStop(0,`rgba(${col},.42)`); g.addColorStop(1,`rgba(${col},0)`); c.fillStyle=g; c.beginPath(); c.arc(ox,oy,pr,0,6.3); c.fill(); }
+    } else if(b.gem){ drawGem(c,b,bx,by,br,t);
     } else {
       c.beginPath();
       for(let j=0;j<7;j++){ const ang=j*.8976+b.ph+t*.8, rad=br*(.75+.25*Math.sin(j*2.3+b.ph*3)); c[j?'lineTo':'moveTo'](bx+Math.cos(ang)*rad,by+Math.sin(ang)*rad); }
@@ -501,11 +1102,21 @@ function draw(t,dt){
       c.font='700 10px system-ui,sans-serif'; c.textAlign='center'; c.fillStyle=`rgba(255,226,122,${.6+.4*k})`; c.fillText('×'+b.mult.toFixed(1),bx,by-br-8-k*2);
     }
   }
+  drawComet(c,cx,cy,t);
   // sparks from impacts
   c.save(); c.globalCompositeOperation='lighter'; c.fillStyle='#ffc27a';
   for(let i=sparks.length-1;i>=0;i--){ const s=sparks[i]; s.life-=dt*2.2; if(s.life<=0){ sparks.splice(i,1); continue; }
     s.x+=s.vx*dt; s.y+=s.vy*dt; c.globalAlpha=s.life; c.fillRect(s.x-1,s.y-1,2,2); }
   c.restore();
+  // combo indicator, top left: a chain of hits with a bar that drains until the chain breaks
+  if(combo.n>0&&t-combo.t>COMBO_WINDOW) combo.n=0;
+  if(combo.n>=2){
+    const left=Math.max(0,Math.min(1,1-(t-combo.t)/COMBO_WINDOW)), hot=combo.n>=10?'#ff9a4a':combo.n>=5?'#ffd36a':'#ffe9a8';
+    c.save(); c.globalAlpha=.55+.45*left; c.font='800 '+(15+Math.min(10,combo.n)*.8)+'px system-ui,sans-serif';
+    c.textAlign='center'; c.shadowColor='#000'; c.shadowBlur=6; c.fillStyle=hot; c.fillText('COMBO ×'+combo.n,W/2,W-24); c.shadowBlur=0;
+    c.fillStyle='rgba(255,255,255,.18)'; c.fillRect(W/2-43,W-16,86,4); c.fillStyle=hot; c.fillRect(W/2-43,W-16,86*left,4);
+    c.restore();
+  }
   // particles
   for(let i=particles.length-1;i>=0;i--){ const p=particles[i];
     p.d-=p.v*dt; p.a+=p.w*dt*(1+ (W/2)/Math.max(p.d,20)*0.3);
@@ -518,9 +1129,31 @@ function draw(t,dt){
   for(let i=texts.length-1;i>=0;i--){ const f=texts[i]; f.life-=dt*1.1; f.y-=dt*34; if(f.life<=0){texts.splice(i,1);continue;}
     c.globalAlpha=f.life; c.fillStyle=f.col||'#ffd9a0'; c.fillText(f.t,Math.max(46,Math.min(W-46,f.x)),f.y); } // keep pop-ups inside the canvas
   c.globalAlpha=1;
-  if(S.size<IGNITE){ c.fillStyle='rgba(232,236,255,.7)'; c.font='12px system-ui,sans-serif'; c.fillText('Tap a drifting rock dead centre for a bonus',cx,W-14); }
+  if(S.size<IGNITE){ c.save(); c.textAlign='center'; c.shadowColor='#000'; c.shadowBlur=4; c.fillStyle='rgba(232,236,255,.85)'; c.font='600 12px system-ui,sans-serif'; c.fillText('Reach '+IGNITE+' M☉ to ignite hydrogen',cx,W-88); c.fillStyle='rgba(232,236,255,.65)'; c.font='12px system-ui,sans-serif'; c.fillText('Tap drifting rocks, dead centre for a bonus',cx,W-71); c.restore(); }
 }
 if(DEBUG) $('#dbg').style.display='';
+/* ---------- the "ad" ----------
+   A one-time parody of the interstitials phone games love: it pops up the first time a star reaches 1 M☉ (S.solAd is kept
+   through collapses, so it never comes back). It gives nothing and changes nothing. */
+const AD_WAIT=5;
+function showSolAd(){
+  S.solAd=1; save();
+  const ad=$('#ad'), x=$('#adX'), cta=$('#adCta'); ad.classList.add('show'); let left=AD_WAIT; x.disabled=true; x.textContent=left;
+  $('#adProg').style.transition='none'; $('#adProg').style.width='0'; void $('#adProg').offsetWidth; $('#adProg').style.transition=`width ${AD_WAIT}s linear`; $('#adProg').style.width='100%';
+  cta.textContent='CLAIM MY SUNSHINE'; $('#adMore').textContent='Watch another ad to double your mass?';
+  const tick=setInterval(()=>{ left--; if(left>0){ x.textContent=left; return; } clearInterval(tick); x.textContent='✕'; x.disabled=false; x.focus(); },1000);
+}
+$('#adX').addEventListener('click',()=>{ $('#ad').classList.remove('show'); toast('Thanks for watching! ☀️ Back to work.'); });
+$('#adCta').addEventListener('click',()=>{ const b=$('#adCta'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  const lines=['It\'s free. It was always free.','You already have it. You ARE it.','Still free. Please stop.','The sunshine has been claimed. Several times.']; b.dataset.n=((+b.dataset.n||0)+1); b.textContent=lines[Math.min(lines.length-1,b.dataset.n-1)]; });
+$('#adMore').addEventListener('click',()=>{ $('#adMore').textContent='No. We respect you too much. (The ✕ is up there.)'; });
+addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&$('#ad').classList.contains('show')&&!$('#adX').disabled) $('#adX').click(); });
+// Phones: once the star scrolls out of view, a slim bar keeps mass, gain and a flare button on screen.
+try{ new IntersectionObserver(([e])=>$('#mini').classList.toggle('show',!e.isIntersecting),{threshold:.08}).observe($('#scene')); }catch(e){}
+$('#miniFlare').addEventListener('click',()=>flare());
+// Keyboard: with the star focused, Space or Enter fires a flare at a random body.
+cv.addEventListener('keydown',ev=>{ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); if(comet.cur&&comet.cur.x!=null&&catchComet(comet.cur.x,comet.cur.y)) return; flare(); } });
+if(S.peak>1||S.size>1) $('#how').open=false; // returning players don't need the help open
 update(true);
 if(offlineMsg) setTimeout(()=>toast(offlineMsg),600);
 addEventListener('beforeunload',save);
