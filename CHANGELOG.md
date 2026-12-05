@@ -2,6 +2,13 @@
 
 All notable changes to Stellar Forge (`star-fusion-idler`). This log was written retroactively from the git history, so dates are commit dates. Save key is `stellar-forge-v1` throughout. Saved fields are only ever added (with defaults), never renamed or removed.
 
+## 2026-12-05 (full screen)
+
+### Added
+- Full screen mode (header button or the F key). The star sits on the left and the shops float on a see-through panel on the right, with a Flare and an Exit button at the top. On a portrait phone the panel sits under the star. Uses the browser's real full screen where it can (not on iPhone, where it still fills the page).
+- Each shop (Fusion reactions, Stellar upgrades, Core collapse) folds open and shut from its heading. The choice is kept per browser under `stellar-forge-shops`, apart from the save.
+- The star canvas renders at a higher resolution when it is drawn larger, so it stays sharp in full screen.
+
 ## 2026-12-03 (core burn and stellar system)
 
 ### Added

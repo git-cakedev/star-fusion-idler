@@ -127,6 +127,37 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
 #ad .prog{height:4px;background:rgba(0,0,0,.25)}#ad .prog div{height:100%;width:0;background:#fff}
 @media (prefers-reduced-motion:reduce){#ad .sun,#ad .rays,#adCta{animation:none}}
 .linkbtn{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
+/* collapsible shop lists */
+.tog{appearance:none;background:none;border:0;padding:8px 0;margin:-8px 0;min-height:40px;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tog::before{content:'▾';font-size:11px;transition:transform .15s}
+.shop.shut .tog::before{transform:rotate(-90deg)}
+.shop.shut .shop-body{display:none}
+.shop.shut h2{margin-bottom:2px}
+.tog:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+.fsbtn{padding:6px 12px;min-height:36px;font-size:13px}
+#fsBar{display:none}
+/* full screen: star on the left, see-through shop panel on the right */
+body.fs{overflow:hidden}
+body.fs #mini,body.fs header,body.fs #dbg{display:none}
+body.fs .left{position:fixed;inset:0;z-index:5;background:#02030a}
+body.fs .scene-card{border:0;border-radius:0;background:none;height:100%;display:flex;align-items:center}
+body.fs .scene{max-width:none;margin:0;width:min(100vh,62vw);width:min(100dvh,62vw)}
+body.fs #dustline,body.fs .scene-body{display:none}
+body.fs #shop{position:fixed;top:0;right:0;bottom:0;z-index:6;left:max(min(100vh,62vw),calc(100vw - 520px));left:max(min(100dvh,62vw),calc(100vw - 520px));overflow-y:auto;overscroll-behavior:contain;padding:10px 10px 30px;background:rgba(6,8,20,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-left:1px solid rgba(80,95,160,.25)}
+body.fs #shop .card{background:rgba(13,16,34,.42);border-color:rgba(70,84,150,.45)}
+body.fs #shop .el{background:rgba(8,10,22,.45)}
+body.fs #shop .el.can{background:linear-gradient(180deg,rgba(13,26,24,.55),rgba(8,10,22,.45))}
+body.fs #shop .sn{background:linear-gradient(180deg,rgba(42,18,38,.6),rgba(20,9,26,.5))}
+body.fs #shop .btn:not(.primary):not(.buy):not(.up){background:rgba(27,33,66,.6)}
+body.fs #shop .buy,body.fs #shop .up{background:rgba(27,33,66,.55)}
+body.fs #fsBar{display:flex;gap:8px;margin-bottom:10px;position:sticky;top:-10px;z-index:1;padding-top:0}
+body.fs #fsBar .btn.primary{flex:1;width:auto;font-size:15px;padding:8px 12px;min-height:44px}
+body.fs #shop .upgs{grid-template-columns:1fr}
+@media (max-aspect-ratio:1/1){
+  body.fs .scene-card{align-items:flex-start}
+  body.fs .scene{width:min(100vw,62vh);width:min(100vw,62dvh)}
+  body.fs #shop{top:min(100vw,62vh);top:min(100vw,62dvh);left:0;width:auto;border-left:0;border-top:1px solid rgba(80,95,160,.25)}
+}
 </style>
 </head>
 <body>
@@ -137,6 +168,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
   <header>
     <h1>Stellar <span>Forge</span></h1>
     <div class="sub">Gather mass. Ignite fusion. Become a supernova.</div>
+    <button class="btn fsbtn" id="fsBtn" title="Full screen (F)">⛶ Full screen</button>
   </header>
 
   <div class="grid">
@@ -164,25 +196,32 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
       </div>
     </div>
 
-    <div>
-      <div class="card" style="margin-bottom:12px">
-        <h2><span>Fusion reactions</span>
+    <div id="shop">
+      <div id="fsBar"><button class="btn primary" id="fsFlare">Fire solar flare</button><button class="btn" id="fsExit" title="Exit full screen (F or Esc)">✕ Exit</button></div>
+      <div class="card shop" data-shop="fusion" style="margin-bottom:12px">
+        <h2><button class="tog" aria-expanded="true">Fusion reactions</button>
           <span class="seg" id="amt"><button data-a="1" class="on">×1</button><button data-a="10">×10</button><button data-a="max">Max</button></span>
         </h2>
+        <div class="shop-body">
         <div class="sub" id="growline" style="margin:-2px 2px 8px"></div>
         <div id="elements"></div>
+        </div>
       </div>
 
-      <div class="card" style="margin-bottom:12px">
-        <h2><span>Stellar upgrades</span><span id="upcount"></span></h2>
+      <div class="card shop" data-shop="upgrades" style="margin-bottom:12px">
+        <h2><button class="tog" aria-expanded="true">Stellar upgrades</button><span id="upcount"></span></h2>
+        <div class="shop-body">
         <div class="upgs" id="upgs"></div>
         <div class="empty" id="upempty"></div>
+        </div>
       </div>
 
-      <div class="card sn" id="snCard" style="display:none">
-        <h2><span>Core collapse</span></h2>
+      <div class="card sn shop" data-shop="collapse" id="snCard" style="display:none">
+        <h2><button class="tog" aria-expanded="true">Core collapse</button></h2>
+        <div class="shop-body">
         <p id="snText"></p>
         <div id="snOpts" style="display:grid;gap:8px;margin-top:10px"></div>
+        </div>
       </div>
 
       <div class="foot">
@@ -625,7 +664,8 @@ function update(force){
 
 /* ---------- canvas ---------- */
 const cv=$('#cv'), ctx=cv.getContext('2d'); const W=380; // logical size
-function fit(){ const r=cv.getBoundingClientRect(); const d=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*d); cv.height=Math.round(W*d); ctx.setTransform(cv.width/W,0,0,cv.width/W,0,0); }
+// Backing resolution follows the drawn size, so the star stays sharp when it is drawn bigger (full screen).
+function fit(){ const r=cv.getBoundingClientRect(); const d=Math.min(4,Math.max(1,(r.width||W)/W)*Math.min(2,window.devicePixelRatio||1)); cv.width=Math.round(W*d); cv.height=Math.round(W*d); ctx.setTransform(cv.width/W,0,0,cv.width/W,0,0); }
 fit(); addEventListener('resize',fit);
 const bgStars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*W,r:Math.random()*1.2+.2,p:Math.random()*6}));
 const particles=[], texts=[], sky=newSky(), flares=[], sparks=[];
@@ -1154,6 +1194,35 @@ $('#miniFlare').addEventListener('click',()=>flare());
 // Keyboard: with the star focused, Space or Enter fires a flare at a random body.
 cv.addEventListener('keydown',ev=>{ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); if(comet.cur&&comet.cur.x!=null&&catchComet(comet.cur.x,comet.cur.y)) return; flare(); } });
 if(S.peak>1||S.size>1) $('#how').open=false; // returning players don't need the help open
+// Shop lists fold open and shut; the choice is a UI preference kept apart from the save.
+const SHOP_KEY='stellar-forge-shops';
+let shopShut={}; try{ shopShut=JSON.parse(localStorage.getItem(SHOP_KEY)||'{}')||{}; }catch(e){}
+document.querySelectorAll('.shop').forEach(c=>{ const id=c.dataset.shop, b=c.querySelector('.tog');
+  const set=shut=>{ c.classList.toggle('shut',shut); b.setAttribute('aria-expanded',String(!shut)); };
+  set(!!shopShut[id]);
+  b.addEventListener('click',()=>{ const shut=!c.classList.contains('shut'); set(shut); shopShut[id]=shut; try{ localStorage.setItem(SHOP_KEY,JSON.stringify(shopShut)); }catch(e){} });
+});
+// Full screen: the star sits on the left, the shops float on a see-through panel on the right.
+// Uses the browser's real full screen where it exists (not on iPhone), and the layout alone otherwise.
+const fsEl=document.documentElement;
+function fsNative(){ return document.fullscreenElement||document.webkitFullscreenElement; }
+function setFs(on){
+  document.body.classList.toggle('fs',on);
+  $('#fsBtn').textContent=on?'✕ Exit full screen':'⛶ Full screen';
+  requestAnimationFrame(()=>{ fit(); surf.t=-1; });
+}
+function enterFs(){ setFs(true); try{ const p=(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl); if(p&&p.catch) p.catch(()=>{}); }catch(e){} cv.focus({preventScroll:true}); }
+function exitFs(){ setFs(false); try{ if(fsNative()) (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} }
+function toggleFs(){ document.body.classList.contains('fs')?exitFs():enterFs(); }
+$('#fsBtn').addEventListener('click',toggleFs);
+$('#fsExit').addEventListener('click',exitFs);
+$('#fsFlare').addEventListener('click',()=>flare());
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{ if(!fsNative()&&document.body.classList.contains('fs')) setFs(false); }));
+addEventListener('keydown',ev=>{
+  if(ev.target.closest&&ev.target.closest('input,textarea')) return;
+  if((ev.key==='f'||ev.key==='F')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!$('#modal').classList.contains('show')&&!$('#ad').classList.contains('show')) toggleFs();
+  else if(ev.key==='Escape'&&document.body.classList.contains('fs')&&!fsNative()&&!$('#modal').classList.contains('show')&&!$('#ad').classList.contains('show')) exitFs();
+});
 update(true);
 if(offlineMsg) setTimeout(()=>toast(offlineMsg),600);
 addEventListener('beforeunload',save);
